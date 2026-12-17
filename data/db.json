@@ -1,0 +1,189 @@
+{
+  "meta": {
+    "createdAt": "2026-11-17T18:21:18.662Z",
+    "lastAutomationRun": "2026-12-17T17:09:18.662Z",
+    "totalViralBadgeViews": 18420,
+    "totalWidgetLoads": 46910,
+    "monthlyInfraCostUsd": 107
+  },
+  "workspaces": [
+    {
+      "id": "ws_1",
+      "slug": "shifo-dental",
+      "name": "Shifo Dental Clinic",
+      "category": "Stomatologiya klinikasi",
+      "ownerEmail": "admin@shifodental.uz",
+      "plan": "pro",
+      "subscriptionStatus": "active",
+      "externalReviewUrl": "https://maps.google.com/?q=Shifo+Dental+Tashkent",
+      "brandColor": "#0F766E",
+      "createdAt": "2026-11-19T18:21:18.662Z",
+      "widgetViews": 14230
+    },
+    {
+      "id": "ws_2",
+      "slug": "najot-academy",
+      "name": "EduSpark Online Academy",
+      "category": "Onlayn kurslar",
+      "ownerEmail": "founder@eduspark.uz",
+      "plan": "agency",
+      "subscriptionStatus": "active",
+      "externalReviewUrl": "https://maps.google.com/?q=EduSpark+Academy",
+      "brandColor": "#4F46E5",
+      "createdAt": "2026-11-26T18:21:18.662Z",
+      "widgetViews": 22180
+    },
+    {
+      "id": "ws_3",
+      "slug": "aura-beauty",
+      "name": "Aura Beauty Studio",
+      "category": "Goʻzallik saloni",
+      "ownerEmail": "hello@aurabeauty.uz",
+      "plan": "free",
+      "subscriptionStatus": "active",
+      "externalReviewUrl": "https://maps.google.com/?q=Aura+Beauty",
+      "brandColor": "#DB2777",
+      "createdAt": "2026-12-05T18:21:18.662Z",
+      "widgetViews": 10500
+    }
+  ],
+  "reviews": [
+    {
+      "id": "rev_101",
+      "workspaceSlug": "shifo-dental",
+      "customerName": "Aziza Karimova",
+      "customerRole": "Implantatsiya mijozi",
+      "rating": 5,
+      "text": "Ogʻriqsiz va juda sifatli xizmat! Qabulga yozilishdan tortib natijagacha hammasi mukammal boʻldi.",
+      "status": "approved",
+      "routedTo": "public_widget",
+      "createdAt": "2026-12-03T18:21:18.662Z"
+    },
+    {
+      "id": "rev_102",
+      "workspaceSlug": "shifo-dental",
+      "customerName": "Sardorbek Tursunov",
+      "customerRole": "Doimiy mijoz",
+      "rating": 5,
+      "text": "Shifokorlar juda eʼtiborli, narxlar esa shaffof. Oilamiz bilan shu klinikaga kelamiz.",
+      "status": "approved",
+      "routedTo": "public_widget",
+      "createdAt": "2026-12-08T18:21:18.662Z"
+    },
+    {
+      "id": "rev_103",
+      "workspaceSlug": "shifo-dental",
+      "customerName": "Dilnoza Rakhimova",
+      "customerRole": "Ortodontiya mijozi",
+      "rating": 4,
+      "text": "Natija aʼlo darajada, faqat kechki soatda 10 daqiqa kutishga toʻgʻri keldi. Umuman olganda tavsiya qilaman!",
+      "status": "approved",
+      "routedTo": "public_widget",
+      "createdAt": "2026-12-12T18:21:18.662Z"
+    },
+    {
+      "id": "rev_104",
+      "workspaceSlug": "shifo-dental",
+      "customerName": "Jasur Alimov",
+      "customerRole": "Konsultatsiya",
+      "rating": 2,
+      "text": "Resepshenda navbatim biroz kechikdi, iltimos vaqtni aniqroq rejalashtiring.",
+      "status": "private_alert",
+      "routedTo": "private_manager_inbox",
+      "createdAt": "2026-12-15T18:21:18.662Z"
+    },
+    {
+      "id": "rev_105",
+      "workspaceSlug": "najot-academy",
+      "customerName": "Madina Umarova",
+      "customerRole": "Frontend bitiruvchisi",
+      "rating": 5,
+      "text": "Kursni tugatganimdan 3 hafta oʻtib birinchi ishimni topdim. Mentorlar doim aloqada!",
+      "status": "approved",
+      "routedTo": "public_widget",
+      "createdAt": "2026-12-07T18:21:18.662Z"
+    },
+    {
+      "id": "rev_106",
+      "workspaceSlug": "najot-academy",
+      "customerName": "Bekzod Mirzayev",
+      "customerRole": "UI/UX talabasi",
+      "rating": 5,
+      "text": "Amaliy loyihalar juda kuchli. Portfolio tayyorlashda katta yordam berdi.",
+      "status": "approved",
+      "routedTo": "public_widget",
+      "createdAt": "2026-12-13T18:21:18.662Z"
+    },
+    {
+      "id": "rev_107",
+      "workspaceSlug": "aura-beauty",
+      "customerName": "Nilufar Saidova",
+      "customerRole": "Doimiy mijoz",
+      "rating": 5,
+      "text": "Juda shinam muhit va professional ustalar. Har safar xursand boʻlib chiqaman!",
+      "status": "approved",
+      "routedTo": "public_widget",
+      "createdAt": "2026-12-11T18:21:18.662Z"
+    }
+  ],
+  "invites": [
+    {
+      "id": "inv_1",
+      "workspaceSlug": "shifo-dental",
+      "customerName": "Kamola Islomova",
+      "contact": "kamola@example.com",
+      "channel": "email",
+      "status": "sent",
+      "scheduledFor": "2026-12-17T18:21:18.662Z",
+      "sentAt": "2026-12-17T15:57:18.662Z"
+    },
+    {
+      "id": "inv_2",
+      "workspaceSlug": "najot-academy",
+      "customerName": "Otabek Rustamov",
+      "contact": "@otabek_dev",
+      "channel": "telegram",
+      "status": "queued",
+      "scheduledFor": "2026-12-17T20:45:18.662Z",
+      "sentAt": null
+    }
+  ],
+  "billingEvents": [
+    {
+      "id": "bill_1",
+      "workspaceSlug": "shifo-dental",
+      "provider": "stripe",
+      "eventType": "payment.succeeded",
+      "amountUsd": 29,
+      "createdAt": "2026-11-19T18:21:18.662Z"
+    },
+    {
+      "id": "bill_2",
+      "workspaceSlug": "najot-academy",
+      "provider": "payme",
+      "eventType": "payment.succeeded",
+      "amountUsd": 79,
+      "createdAt": "2026-11-26T18:21:18.662Z"
+    }
+  ],
+  "automationLogs": [
+    {
+      "id": "log_1",
+      "type": "REVIEW_INVITE_DISPATCHED",
+      "message": "Shifo Dental Clinic uchun 1 ta avtomatik sharh soʻrovi yuborildi (Kamola Islomova).",
+      "createdAt": "2026-12-17T15:57:18.662Z"
+    },
+    {
+      "id": "log_2",
+      "type": "NEGATIVE_SHIELD_TRIGGERED",
+      "message": "2★ salbiy fikr (Jasur Alimov) ommaviy vidjetdan yashirildi va menejerga shaxsiy ogohlantirish yuborildi.",
+      "createdAt": "2026-12-15T18:21:18.662Z"
+    },
+    {
+      "id": "log_3",
+      "type": "BILLING_WEBHOOK_OK",
+      "message": "EduSpark Online Academy (Agency Scale - $79/oy) avtomatik toʻlovi tasdiqlandi.",
+      "createdAt": "2026-11-26T18:21:18.662Z"
+    }
+  ]
+}

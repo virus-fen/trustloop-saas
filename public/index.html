@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrustLoop — Avtonom Mijozlar Sharhlari va $1,000+/oy Micro-SaaS Platformasi</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --accent: #10b981;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: inherit; }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(12px);
+      background: rgba(11, 17, 32, 0.85);
+      border-bottom: 1px solid rgba(51, 65, 85, 0.6);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 16px;
+    }
+    .logo { font-weight: 800; font-size: 20px; display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .logo-dot {
+      width: 30px; height: 30px; border-radius: 9px;
+      background: linear-gradient(135deg, #6366f1, #10b981);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 16px;
+    }
+    .nav-links { display: flex; gap: 22px; align-items: center; font-size: 14px; color: var(--muted); }
+    .nav-links a { text-decoration: none; }
+    .nav-links a:hover { color: #fff; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 20px; border-radius: 10px; font-weight: 600; font-size: 14px;
+      border: none; cursor: pointer; text-decoration: none; transition: all 0.15s ease;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+    .btn-outline { background: transparent; color: #fff; border: 1px solid var(--border); }
+    .btn-outline:hover { border-color: #64748b; background: rgba(255,255,255,0.04); }
+    .btn-accent { background: var(--accent); color: #052e16; font-weight: 700; }
+
+    .hero {
+      padding: 72px 0 56px;
+      background: radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.18), transparent 45%),
+                  radial-gradient(circle at 80% 10%, rgba(16, 185, 129, 0.14), transparent 40%);
+    }
+    .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 40px; align-items: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14); color: #34d399;
+      font-size: 13px; font-weight: 600; margin-bottom: 18px;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+    h1 { font-size: 44px; line-height: 1.15; margin: 0 0 18px; letter-spacing: -0.02em; }
+    .lead { font-size: 17px; color: #cbd5e1; margin: 0 0 28px; }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
+    .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .stat-box {
+      background: rgba(30, 41, 59, 0.7); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px;
+    }
+    .stat-val { font-size: 22px; font-weight: 800; color: #fff; }
+    .stat-lbl { font-size: 12px; color: var(--muted); }
+
+    .hero-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    }
+    .code-box {
+      background: #020617; border: 1px solid #1e293b; border-radius: 10px;
+      padding: 12px 14px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px; color: #38bdf8; overflow-x: auto; margin: 10px 0 16px;
+    }
+
+    section { padding: 64px 0; border-top: 1px solid rgba(51, 65, 85, 0.45); }
+    .sec-title { font-size: 32px; margin: 0 0 10px; text-align: center; }
+    .sec-sub { color: var(--muted); text-align: center; max-width: 680px; margin: 0 auto 40px; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+    .feature-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px;
+    }
+    .icon-badge {
+      width: 42px; height: 42px; border-radius: 11px;
+      background: rgba(99, 102, 241, 0.16); color: #818cf8;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; margin-bottom: 14px;
+    }
+    .feature-card h3 { margin: 0 0 8px; font-size: 18px; }
+    .feature-card p { margin: 0; font-size: 14px; color: var(--muted); }
+
+    .calc-wrap {
+      background: linear-gradient(180deg, #111827, #0f172a);
+      border: 1px solid var(--border); border-radius: 20px; padding: 30px;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--primary); }
+    .profit-display {
+      background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 16px; padding: 24px; text-align: center;
+    }
+    .profit-num { font-size: 46px; font-weight: 900; color: #34d399; line-height: 1.1; }
+
+    .price-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 28px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .price-card.featured { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+    .price-num { font-size: 36px; font-weight: 800; margin: 12px 0; }
+    ul.check { list-style: none; padding: 0; margin: 16px 0 24px; font-size: 14px; color: #cbd5e1; }
+    ul.check li { margin-bottom: 8px; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.8);
+      display: none; align-items: center; justify-content: center; padding: 20px; z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #111827; border: 1px solid var(--border);
+      border-radius: 18px; padding: 28px; width: 100%; max-width: 480px;
+    }
+    .modal input, .modal select {
+      width: 100%; padding: 11px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: #0b1120; color: #fff;
+      margin-bottom: 14px; font-size: 14px;
+    }
+    .modal label { display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 6px; }
+
+    footer { padding: 36px 0; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; text-align: center; }
+
+    @media (max-width: 900px) {
+      .hero-grid, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      h1 { font-size: 32px; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="/" class="logo"><span class="logo-dot">⚡</span> TrustLoop</a>
+      <nav class="nav-links">
+        <a href="#how">Qanday ishlaydi</a>
+        <a href="#autopilot">Egasiz Avtopilot</a>
+        <a href="#profit">Foyda Kalkulyatori</a>
+        <a href="#pricing">Tariflar</a>
+        <a href="/dashboard.html">Boshqaruv Paneli</a>
+      </nav>
+      <div style="display:flex;gap:10px;">
+        <a href="/dashboard.html" class="btn btn-outline">Admin Panel</a>
+        <button class="btn btn-primary" onclick="openSignup('pro')">Bepul Boshlash</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" style="border-top:none;">
+      <div class="container hero-grid">
+        <div>
+          <div class="pill">● Avtonom Micro-SaaS • 24/7 Passiv Daromad Tizimi</div>
+          <h1>Mijozlar ishonchini avtomatik yigʻing — siz yoʻq boʻlsangiz ham pul ishlasin</h1>
+          <p class="lead">
+            TrustLoop — klinika, salon, onlayn kurs va B2B bizneslar uchun 1 qatorli kod orqali sharh yigʻuvchi, salbiy fikrlarni yashirin himoyalovchi va saytda jonli ishonch vidjetini koʻrsatuvchi avtonom SaaS platforma.
+          </p>
+          <div class="hero-cta">
+            <button class="btn btn-primary" onclick="openSignup('free')">30 soniyada biznes qoʻshish →</button>
+            <a href="/dashboard.html" class="btn btn-outline">Jonli Dashboard & Avtopilotni Koʻrish</a>
+            <a href="/collect.html?w=shifo-dental" class="btn btn-accent">Mijoz Oqimini Sinash (Demo)</a>
+          </div>
+          <div class="stat-row">
+            <div class="stat-box">
+              <div class="stat-val">$1,079/oy</div>
+              <div class="stat-lbl">Maqsadli sof foyda (34 mijoz)</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val">91% Marja</div>
+              <div class="stat-lbl">Past server & toʻlov xarajati</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val">0 soat/kun</div>
+              <div class="stat-lbl">Self-serve & avtopilot tizim</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:15px;">Jonli Embed Vidjet Namoyishi</strong>
+            <span style="font-size:12px;color:#34d399;">● Real Backenddan Yuklandi</span>
+          </div>
+          <div class="code-box">&lt;script src="/widget.js" data-workspace="shifo-dental" data-theme="light"&gt;&lt;/script&gt;</div>
+          <div id="heroWidgetMount"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how">
+      <div class="container">
+        <h2 class="sec-title">Smart Reputation Routing — Nega bizneslar har oy toʻlaydi?</h2>
+        <p class="sec-sub">Bizneslar 1 ta salbiy Google/2GIS sharh tufayli minglab dollar yoʻqotadi. TrustLoop buni avtomatik filtrlaydi.</p>
+        <div class="grid-3">
+          <div class="feature-card">
+            <div class="icon-badge">📲</div>
+            <h3>1. Avtomatik Taklif</h3>
+            <p>Xizmat koʻrsatilgandan soʻng tizim avtomatik ravishda Telegram yoki Email orqali 20 soniyalik baholash havolasini yuboradi.</p>
+          </div>
+          <div class="feature-card">
+            <div class="icon-badge">🛡</div>
+            <h3>2. Salbiy Fikr Qalqoni</h3>
+            <p>4–5★ baholar darhol sayt vidjetiga chiqadi va mijozni Google Maps ga yoʻnaltiradi. 1–3★ shikoyatlar esa faqat rahbarga yuboriladi.</p>
+          </div>
+          <div class="feature-card">
+            <div class="icon-badge">⚡</div>
+            <h3>3. Viral PLG Oʻsish Halqasi</h3>
+            <p>Bepul tarifdagi har bir saytda «Powered by TrustLoop» havolasi turadi — bu egasiz ham har kuni yangi mijozlarni olib keladi.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="autopilot">
+      <div class="container">
+        <h2 class="sec-title">Siz yoʻq boʻlsangiz ham toʻxtamaydigan 4 qatlamli tizim</h2>
+        <p class="sec-sub">Qoʻlda sotuv, qoʻlda ulash va qoʻlda hisob-kitob yoʻq. Barcha jarayonlar kod va webhooklar bilan avtomatlashtirilgan.</p>
+        <div class="grid-2">
+          <div class="feature-card">
+            <h3>1. Zero-Touch Onboarding & Embed</h3>
+            <p>Mijoz saytga kiradi, biznes nomini yozadi va 5 soniyada tayyor collector havola + 1 qatorli skript kodini oladi. Dasturchi yoki menejer kerak emas.</p>
+          </div>
+          <div class="feature-card">
+            <h3>2. Avtomatik Obuna & Webhook Billing</h3>
+            <p>Stripe, LemonSqueezy, Payme yoki Click webhooklari toʻlov tushganda tarifni avtomatik yoqadi, toʻlov oʻtmasa eslatma yuboradi (dunning).</p>
+          </div>
+          <div class="feature-card">
+            <h3>3. Avtonom Cron Scheduler & Telegram Hisobot</h3>
+            <p>Har soatda kutilayotgan sharh takliflarini yuboradi, server sogʻligʻini tekshiradi va egasiga Telegram orqali tayyor MRR/sof foyda hisobotini tashlaydi.</p>
+          </div>
+          <div class="feature-card">
+            <h3>4. Agentlik Hamkorlik (30% Recurring)</h3>
+            <p>Veb-studiyalar va marketologlar oʻz mijozlariga TrustLoop oʻrnatib, har oy 30% komissiya oladi — bu sizning oʻrningizga sotuv boʻlimi vazifasini bajaradi.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="profit">
+      <div class="container">
+        <h2 class="sec-title">Oylik $1,000+ Sof Foyda Kalkulyatori (Real Matematika)</h2>
+        <p class="sec-sub">Slayderlarni surib, necha nafar mijoz bilan oyiga $1,000+ sof foydaga chiqishni hisoblang.</p>
+        <div class="calc-wrap grid-2" style="align-items:center;">
+          <div>
+            <label style="display:flex;justify-content:space-between;margin-bottom:8px;">
+              <span>Pro Autopilot mijozlar ($29/oy):</span>
+              <strong id="proVal">30 ta</strong>
+            </label>
+            <input type="range" id="proSlider" min="0" max="100" value="30" oninput="recalcProfit()" />
+
+            <label style="display:flex;justify-content:space-between;margin:18px 0 8px;">
+              <span>Agency Scale mijozlar ($79/oy):</span>
+              <strong id="agencyVal">4 ta</strong>
+            </label>
+            <input type="range" id="agencySlider" min="0" max="30" value="4" oninput="recalcProfit()" />
+
+            <div style="margin-top:20px;font-size:13.5px;color:#cbd5e1;display:grid;gap:6px;">
+              <div style="display:flex;justify-content:space-between;"><span>Yalpi tushum (MRR):</span><strong id="mrrOut">$1,186</strong></div>
+              <div style="display:flex;justify-content:space-between;"><span>Server, Email, Domen xarajati:</span><span>-$65</span></div>
+              <div style="display:flex;justify-content:space-between;"><span>Toʻlov tizimi komissiyasi (~3.5%):</span><strong id="feeOut">-$42</strong></div>
+            </div>
+          </div>
+          <div class="profit-display">
+            <div style="font-size:13px;color:#a7f3d0;text-transform:uppercase;letter-spacing:1px;">Oylik Sof Foyda</div>
+            <div class="profit-num" id="netOut">$1,079</div>
+            <p style="font-size:13.5px;color:#cbd5e1;margin:10px 0 0;">
+              Yiliga <strong id="annualOut">$12,948</strong> sof daromad — atigi <strong id="totalCustOut">34</strong> ta B2B mijoz bilan!
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <div class="container">
+        <h2 class="sec-title">Shaffof Tariflar</h2>
+        <p class="sec-sub">Har bir bepul foydalanuvchi tizimni reklama qiladi; oʻsgan bizneslar esa avtomatizatsiya uchun Pro ga oʻtadi.</p>
+        <div class="grid-3">
+          <div class="price-card">
+            <div>
+              <h3>Starter (Free)</h3>
+              <div class="price-num">$0 <span style="font-size:14px;color:var(--muted);">/oy</span></div>
+              <ul class="check">
+                <li>✓ 15 tagacha tasdiqlangan sharh</li>
+                <li>✓ 1 qatorli embed vidjet</li>
+                <li>✓ Smart salbiy fikr qalqoni</li>
+                <li>• «Powered by TrustLoop» viral havolasi</li>
+              </ul>
+            </div>
+            <button class="btn btn-outline" onclick="openSignup('free')">Bepul Boshlash</button>
+          </div>
+
+          <div class="price-card featured">
+            <div>
+              <div style="font-size:12px;color:#818cf8;font-weight:700;">ENG MASHHUR • ASOSIY DAROMAD</div>
+              <h3 style="margin-top:6px;">Pro Autopilot</h3>
+              <div class="price-num">$29 <span style="font-size:14px;color:var(--muted);">/oy</span></div>
+              <ul class="check">
+                <li>✓ 500 tagacha sharh va video/matn</li>
+                <li>✓ Avtomatik Telegram/Email takliflar</li>
+                <li>✓ Brendingsiz (White-label vidjet)</li>
+                <li>✓ Google Maps / 2GIS ga yoʻnaltirish</li>
+              </ul>
+            </div>
+            <button class="btn btn-primary" onclick="openSignup('pro')">Pro ni Sinab Koʻrish</button>
+          </div>
+
+          <div class="price-card">
+            <div>
+              <h3>Agency Scale</h3>
+              <div class="price-num">$79 <span style="font-size:14px;color:var(--muted);">/oy</span></div>
+              <ul class="check">
+                <li>✓ 5,000 tagacha sharh va bir nechta filial</li>
+                <li>✓ Webhook & CRM integratsiyalari</li>
+                <li>✓ Toʻliq white-label hamkorlik</li>
+                <li>✓ Ustuvor texnik yordam</li>
+              </ul>
+            </div>
+            <button class="btn btn-outline" onclick="openSignup('agency')">Agency Tanlash</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      TrustLoop Micro-SaaS Platformasi • Avtonom Daromad Tizimi •
+      <a href="/dashboard.html">Boshqaruv Paneli</a> •
+      <a href="/collect.html?w=shifo-dental">Demo Collector</a>
+    </div>
+  </footer>
+
+  <!-- Self-Serve Signup Modal -->
+  <div class="modal-backdrop" id="signupModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 style="margin:0;">30 Soniyada Biznes Qoʻshish</h3>
+        <button onclick="closeSignup()" style="background:none;border:none;color:#94a3b8;font-size:20px;cursor:pointer;">×</button>
+      </div>
+      <form id="signupForm">
+        <label>Biznes nomi</label>
+        <input id="sName" required placeholder="Masalan: Baraka Med Clinic" />
+        <label>Soha</label>
+        <input id="sCat" placeholder="Masalan: Klinika, Oʻquv markaz, SaaS" />
+        <label>Egasi Email</label>
+        <input id="sEmail" type="email" required placeholder="founder@biznes.uz" />
+        <label>Tarif</label>
+        <select id="sPlan">
+          <option value="free">Starter (Free — $0/oy)</option>
+          <option value="pro" selected>Pro Autopilot ($29/oy)</option>
+          <option value="agency">Agency Scale ($79/oy)</option>
+        </select>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Avtomatik Ishga Tushirish →</button>
+      </form>
+      <div id="signupResult" style="display:none;margin-top:14px;"></div>
+    </div>
+  </div>
+
+  <script src="/widget.js" data-workspace="shifo-dental" data-theme="dark" data-target="#heroWidgetMount"></script>
+  <script>
+    function recalcProfit() {
+      const pro = Number(document.getElementById('proSlider').value);
+      const agency = Number(document.getElementById('agencySlider').value);
+      const mrr = pro * 29 + agency * 79;
+      const fees = Math.round(mrr * 0.035);
+      const infra = 65;
+      const net = mrr - fees - infra;
+
+      document.getElementById('proVal').textContent = pro + ' ta';
+      document.getElementById('agencyVal').textContent = agency + ' ta';
+      document.getElementById('mrrOut').textContent = '$' + mrr.toLocaleString();
+      document.getElementById('feeOut').textContent = '-$' + fees.toLocaleString();
+      document.getElementById('netOut').textContent = (net >= 0 ? '$' : '-$') + Math.abs(net).toLocaleString();
+      document.getElementById('annualOut').textContent = '$' + Math.max(0, net * 12).toLocaleString();
+      document.getElementById('totalCustOut').textContent = pro + agency;
+    }
+    recalcProfit();
+
+    function openSignup(plan) {
+      document.getElementById('sPlan').value = plan || 'pro';
+      document.getElementById('signupResult').style.display = 'none';
+      document.getElementById('signupForm').style.display = 'block';
+      document.getElementById('signupModal').classList.add('open');
+    }
+    function closeSignup() {
+      document.getElementById('signupModal').classList.remove('open');
+    }
+
+    document.getElementById('signupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/workspaces', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: document.getElementById('sName').value,
+          category: document.getElementById('sCat').value,
+          ownerEmail: document.getElementById('sEmail').value,
+          plan: document.getElementById('sPlan').value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Xatolik yuz berdi');
+        return;
+      }
+      document.getElementById('signupForm').style.display = 'none';
+      const box = document.getElementById('signupResult');
+      box.style.display = 'block';
+      box.innerHTML = `
+        <div style="background:#064e3b;border:1px solid #10b981;padding:14px;border-radius:12px;">
+          <strong style="color:#6ee7b7;">✓ Biznesingiz tayyor!</strong>
+          <p style="font-size:13px;margin:8px 0;">Saytingizga qoʻyish uchun kod:</p>
+          <div class="code-box" style="margin:6px 0;">&lt;script src="${window.location.origin}/widget.js" data-workspace="${data.workspace.slug}"&gt;&lt;/script&gt;</div>
+          <div style="display:flex;gap:8px;margin-top:12px;">
+            <a class="btn btn-accent" style="flex:1;" href="/dashboard.html?w=${data.workspace.slug}">Panelga oʻtish</a>
+            <a class="btn btn-outline" style="flex:1;" href="${data.collectorUrl}">Sharh sahifasi</a>
+          </div>
+        </div>
+      `;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "name": "trustloop-saas",
+  "version": "1.0.0",
+  "description": "TrustLoop — Avtonom Mijozlar Sharhlari va Ishonch Vidjeti Micro-SaaS ($1,000+/oy sof foyda modeli)",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "pptx": "node presentation/build_pptx.js",
+    "cycle": "node -e \"require('./src/automation').runAutonomousCycle({forceDigest:true}).then(r => console.log(JSON.stringify(r, null, 2)))\"",
+    "test": "node tests/verify.js"
+  },
+  "keywords": [
+    "micro-saas",
+    "social-proof",
+    "testimonials",
+    "automation",
+    "trustloop"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "express": "^5.1.0",
+    "pptxgenjs": "^4.0.1"
+  }
+}

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrustLoop — Avtonom Boshqaruv Paneli</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #6366f1;
+      --accent: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .topbar {
+      background: #0f172a;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand { font-weight: 800; font-size: 18px; text-decoration: none; color: #fff; }
+    .container { max-width: 1240px; margin: 0 auto; padding: 24px 20px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 24px; }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px;
+    }
+    .kpi-lbl { font-size: 12px; color: var(--muted); }
+    .kpi-val { font-size: 26px; font-weight: 800; margin-top: 4px; }
+    .kpi-sub { font-size: 12px; color: #34d399; margin-top: 4px; }
+
+    .layout { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 20px; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px; margin-bottom: 20px;
+    }
+    .panel h3 { margin: 0 0 14px; font-size: 16px; display: flex; justify-content: space-between; align-items: center; }
+
+    .btn {
+      padding: 9px 14px; border-radius: 9px; border: none;
+      font-weight: 600; font-size: 13px; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #052e16; }
+    .btn-outline { background: transparent; color: #cbd5e1; border: 1px solid var(--border); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    select, input {
+      width: 100%; padding: 9px 11px; border-radius: 9px;
+      border: 1px solid var(--border); background: #0b1120; color: #fff;
+      font-size: 13px; margin-bottom: 10px;
+    }
+    .code-box {
+      background: #020617; border: 1px solid #1e293b; border-radius: 10px;
+      padding: 11px 12px; font-family: ui-monospace, monospace; font-size: 12px;
+      color: #38bdf8; word-break: break-all; margin-bottom: 12px;
+    }
+    .rev-item {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px; margin-bottom: 10px;
+    }
+    .pill {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 700;
+    }
+    .pill-ok { background: rgba(16,185,129,0.16); color: #34d399; }
+    .pill-warn { background: rgba(245,158,11,0.16); color: #fbbf24; }
+    .log-item {
+      font-size: 12.5px; padding: 9px 0; border-bottom: 1px solid rgba(51,65,85,0.5);
+    }
+    .log-item:last-child { border-bottom: none; }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:14px;">
+      <a href="/" class="brand">⚡ TrustLoop Control Center</a>
+      <span class="pill pill-ok" id="healthBadge">● Avtopilot Ishlamoqda</span>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <a href="/" class="btn btn-outline">← Bosh Sahifa</a>
+      <button class="btn btn-accent" onclick="runCycle()">⚡ Avtopilot Siklini Yuritish</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-lbl">Joriy Oylik Daromad (MRR)</div>
+        <div class="kpi-val" id="kpiMrr">$0</div>
+        <div class="kpi-sub" id="kpiPaying">0 ta pullik mijoz</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Maqsadli Sof Foyda (34 mijoz)</div>
+        <div class="kpi-val" style="color:#34d399;">$1,079/oy</div>
+        <div class="kpi-sub">$1,186 MRR − $107 xarajat</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Sharhlar & Salbiy Qalqon</div>
+        <div class="kpi-val" id="kpiReviews">0</div>
+        <div class="kpi-sub" id="kpiShielded">0 ta salbiy fikr yashirildi</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Vidjet & Viral Koʻrishlar</div>
+        <div class="kpi-val" id="kpiViews">0</div>
+        <div class="kpi-sub" id="kpiViral">0 ta bepul reklama koʻrishi</div>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div>
+        <div class="panel">
+          <h3>
+            <span>Faol Biznes (Workspace)</span>
+            <select id="wsSelect" style="width:auto;margin:0;" onchange="selectWorkspace(this.value)"></select>
+          </h3>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;align-items:center;">
+            <span class="pill pill-ok" id="wsPlanBadge">Plan</span>
+            <a id="collectorLink" href="#" target="_blank" class="btn btn-primary btn-sm">Mijoz Sharh Sahifasini Ochish ↗</a>
+            <button class="btn btn-outline btn-sm" onclick="copySnippet()">Embed Kodni Nusxalash</button>
+          </div>
+          <div class="code-box" id="embedSnippet"></div>
+          <div style="font-size:13px;color:#94a3b8;margin-bottom:8px;">Jonli Embed Vidjet Koʻrinishi:</div>
+          <div id="liveWidgetPreview"></div>
+        </div>
+
+        <div class="panel">
+          <h3>
+            <span>Mijozlar Sharhlari va Smart Routing</span>
+            <span style="font-size:12px;color:#94a3b8;">4–5★ = Ommaviy | 1–3★ = Yashirin Himoya</span>
+          </h3>
+          <div id="reviewsList"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel">
+          <h3>Avtomatik Billing Webhook Simulyatori</h3>
+          <p style="font-size:12.5px;color:#94a3b8;margin-top:0;">
+            Stripe / LemonSqueezy / Payme toʻlov webhooklari kelganda tarif qanday avtomatik almashishini sinab koʻring:
+          </p>
+          <select id="whProvider">
+            <option value="stripe">Stripe</option>
+            <option value="payme">Payme</option>
+            <option value="click">Click</option>
+            <option value="lemonsqueezy">LemonSqueezy</option>
+          </select>
+          <select id="whPlan">
+            <option value="pro">Pro Autopilot ($29/oy)</option>
+            <option value="agency">Agency Scale ($79/oy)</option>
+            <option value="free">Starter Free ($0/oy)</option>
+          </select>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-accent" style="flex:1;" onclick="simulateWebhook('payment.succeeded')">✓ Toʻlov Tasdiqlandi</button>
+            <button class="btn btn-outline" style="flex:1;" onclick="simulateWebhook('payment.failed')">⚠ Toʻlov Oʻtmadi</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Avtomatik Sharh Taklifi Yuborish</h3>
+          <input id="invName" placeholder="Mijoz ismi (masalan: Malika)" />
+          <input id="invContact" placeholder="Email yoki @telegram" />
+          <select id="invChannel">
+            <option value="telegram">Telegram</option>
+            <option value="email">Email</option>
+            <option value="sms">SMS</option>
+          </select>
+          <button class="btn btn-primary" style="width:100%;" onclick="queueInvite()">Navbatga Qoʻshish & Yuborish</button>
+        </div>
+
+        <div class="panel">
+          <h3>Avtopilot Ishlash Jurnali (Real-Time Logs)</h3>
+          <div id="logsList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentSlug = new URLSearchParams(window.location.search).get('w') || 'shifo-dental';
+
+    async function loadDashboard() {
+      const res = await fetch('/api/metrics');
+      const data = await res.json();
+      const cur = data.metrics.current;
+
+      document.getElementById('kpiMrr').textContent = '$' + cur.mrrUsd;
+      document.getElementById('kpiPaying').textContent = `${cur.payingCount} ta pullik • ${cur.freeCount} ta bepul biznes`;
+      document.getElementById('kpiReviews').textContent = cur.totalReviews;
+      document.getElementById('kpiShielded').textContent = `${cur.shieldedReviews} ta salbiy fikr yashirildi`;
+      document.getElementById('kpiViews').textContent = cur.totalWidgetLoads.toLocaleString();
+      document.getElementById('kpiViral').textContent = `${cur.totalViralBadgeViews.toLocaleString()} ta viral havola koʻrishi`;
+
+      const select = document.getElementById('wsSelect');
+      select.innerHTML = data.workspaces
+        .map((w) => `<option value="${w.slug}" ${w.slug === currentSlug ? 'selected' : ''}>${w.name} (${w.plan.toUpperCase()})</option>`)
+        .join('');
+
+      if (!data.workspaces.some((w) => w.slug === currentSlug) && data.workspaces.length) {
+        currentSlug = data.workspaces[0].slug;
+      }
+
+      document.getElementById('logsList').innerHTML = data.automationLogs
+        .slice(0, 10)
+        .map((l) => `<div class="log-item"><strong style="color:#818cf8;">[${l.type}]</strong> ${l.message}</div>`)
+        .join('');
+
+      await loadWorkspaceDetails(currentSlug);
+    }
+
+    async function loadWorkspaceDetails(slug) {
+      currentSlug = slug;
+      const res = await fetch('/api/workspaces/' + encodeURIComponent(slug));
+      const data = await res.json();
+      const ws = data.workspace;
+
+      document.getElementById('wsPlanBadge').textContent = `${data.planDetails.name} • $${data.planDetails.priceMonthly}/oy (${ws.subscriptionStatus})`;
+      document.getElementById('collectorLink').href = `/collect.html?w=${ws.slug}`;
+      document.getElementById('embedSnippet').textContent =
+        `<script src="${window.location.origin}/widget.js" data-workspace="${ws.slug}" data-theme="light" async><\/script>`;
+
+      // Mount fresh live widget
+      const mount = document.getElementById('liveWidgetPreview');
+      mount.innerHTML = '';
+      const s = document.createElement('script');
+      s.src = `/widget.js?t=${Date.now()}`;
+      s.setAttribute('data-workspace', ws.slug);
+      s.setAttribute('data-theme', 'light');
+      s.setAttribute('data-target', '#liveWidgetPreview');
+      mount.appendChild(s);
+
+      document.getElementById('reviewsList').innerHTML = data.reviews.length
+        ? data.reviews
+            .map(
+              (r) => `
+          <div class="rev-item">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+              <strong>${r.customerName} <span style="color:#f59e0b;">${'★'.repeat(r.rating)}</span></strong>
+              <span class="pill ${r.status === 'approved' ? 'pill-ok' : 'pill-warn'}">
+                ${r.status === 'approved' ? 'Ommaviy Vidjetda' : '🛡 Yashirin Himoya'}
+              </span>
+            </div>
+            <p style="margin:0 0 10px;font-size:13.5px;color:#cbd5e1;">"${r.text}"</p>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-outline btn-sm" onclick="moderateReview('${r.id}','approved')">Vidjetga chiqarish</button>
+              <button class="btn btn-outline btn-sm" onclick="moderateReview('${r.id}','private_alert')">Yashirish</button>
+            </div>
+          </div>`
+            )
+            .join('')
+        : '<p style="color:#94a3b8;font-size:13px;">Hozircha sharhlar yoʻq.</p>';
+    }
+
+    function selectWorkspace(slug) {
+      loadWorkspaceDetails(slug);
+    }
+
+    function copySnippet() {
+      const text = document.getElementById('embedSnippet').textContent;
+      navigator.clipboard.writeText(text).then(() => alert('Embed kod nusxalandi!'));
+    }
+
+    async function moderateReview(id, status) {
+      await fetch('/api/reviews/' + encodeURIComponent(id), {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      });
+      await loadDashboard();
+    }
+
+    async function simulateWebhook(eventType) {
+      await fetch('/api/webhooks/billing', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          workspaceSlug: currentSlug,
+          provider: document.getElementById('whProvider').value,
+          plan: document.getElementById('whPlan').value,
+          eventType
+        })
+      });
+      await loadDashboard();
+    }
+
+    async function queueInvite() {
+      const customerName = document.getElementById('invName').value || 'Yangi mijoz';
+      const contact = document.getElementById('invContact').value || '@mijoz';
+      const channel = document.getElementById('invChannel').value;
+      await fetch('/api/invites', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ workspaceSlug: currentSlug, customerName, contact, channel })
+      });
+      document.getElementById('invName').value = '';
+      document.getElementById('invContact').value = '';
+      await runCycle();
+    }
+
+    async function runCycle() {
+      await fetch('/api/automation/run-cycle', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ forceDigest: true })
+      });
+      await loadDashboard();
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>
