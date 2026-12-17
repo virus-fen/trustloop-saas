@@ -1,12 +1,26 @@
 {
   "meta": {
     "createdAt": "2026-11-17T18:21:18.662Z",
-    "lastAutomationRun": "2026-12-17T17:09:18.662Z",
-    "totalViralBadgeViews": 18420,
-    "totalWidgetLoads": 46910,
-    "monthlyInfraCostUsd": 107
+    "lastAutomationRun": "2026-12-17T19:04:25.130Z",
+    "totalViralBadgeViews": 18441,
+    "totalWidgetLoads": 46938,
+    "monthlyInfraCostUsd": 107,
+    "telegramOwnerChatId": "8152602632"
   },
   "workspaces": [
+    {
+      "id": "ws_1797533984204",
+      "slug": "baraka",
+      "name": "BAraka",
+      "category": "savdo",
+      "ownerEmail": "test@gmail.com",
+      "plan": "pro",
+      "subscriptionStatus": "active",
+      "externalReviewUrl": "https://maps.google.com/?q=BAraka",
+      "brandColor": "#4F46E5",
+      "createdAt": "2026-12-17T18:59:44.205Z",
+      "widgetViews": 26
+    },
     {
       "id": "ws_1",
       "slug": "shifo-dental",
@@ -18,7 +32,7 @@
       "externalReviewUrl": "https://maps.google.com/?q=Shifo+Dental+Tashkent",
       "brandColor": "#0F766E",
       "createdAt": "2026-11-19T18:21:18.662Z",
-      "widgetViews": 14230
+      "widgetViews": 14232
     },
     {
       "id": "ws_2",
@@ -150,6 +164,46 @@
   ],
   "billingEvents": [
     {
+      "id": "bill_1797534063191",
+      "workspaceSlug": "baraka",
+      "provider": "payme",
+      "eventType": "payment.succeeded",
+      "amountUsd": 29,
+      "createdAt": "2026-12-17T19:01:03.191Z"
+    },
+    {
+      "id": "bill_1797534062966",
+      "workspaceSlug": "baraka",
+      "provider": "payme",
+      "eventType": "payment.succeeded",
+      "amountUsd": 29,
+      "createdAt": "2026-12-17T19:01:02.966Z"
+    },
+    {
+      "id": "bill_1797534062470",
+      "workspaceSlug": "baraka",
+      "provider": "payme",
+      "eventType": "payment.succeeded",
+      "amountUsd": 29,
+      "createdAt": "2026-12-17T19:01:02.470Z"
+    },
+    {
+      "id": "bill_1797534061870",
+      "workspaceSlug": "baraka",
+      "provider": "payme",
+      "eventType": "payment.succeeded",
+      "amountUsd": 29,
+      "createdAt": "2026-12-17T19:01:01.870Z"
+    },
+    {
+      "id": "bill_1797534061120",
+      "workspaceSlug": "baraka",
+      "provider": "payme",
+      "eventType": "payment.succeeded",
+      "amountUsd": 29,
+      "createdAt": "2026-12-17T19:01:01.120Z"
+    },
+    {
       "id": "bill_1",
       "workspaceSlug": "shifo-dental",
       "provider": "stripe",
@@ -167,6 +221,54 @@
     }
   ],
   "automationLogs": [
+    {
+      "id": "log_1797534251434_go3k",
+      "type": "TELEGRAM_OWNER_LINKED",
+      "message": "Telegram egasi chat_id (8152602632) saqlandi.",
+      "createdAt": "2026-12-17T19:04:11.434Z"
+    },
+    {
+      "id": "log_1797534200050_5zhy",
+      "type": "TELEGRAM_OWNER_LINKED",
+      "message": "Telegram egasi chat_id (8152602632) avtomatik bogʻlandi.",
+      "createdAt": "2026-12-17T19:03:20.050Z"
+    },
+    {
+      "id": "log_1797534063191_bg40",
+      "type": "BILLING_WEBHOOK_OK",
+      "message": "BAraka: PAYME orqali $29/oy (Pro Autopilot) toʻlovi avtomatik faollashtirildi.",
+      "createdAt": "2026-12-17T19:01:03.191Z"
+    },
+    {
+      "id": "log_1797534062966_wvxz",
+      "type": "BILLING_WEBHOOK_OK",
+      "message": "BAraka: PAYME orqali $29/oy (Pro Autopilot) toʻlovi avtomatik faollashtirildi.",
+      "createdAt": "2026-12-17T19:01:02.966Z"
+    },
+    {
+      "id": "log_1797534062470_1ij4",
+      "type": "BILLING_WEBHOOK_OK",
+      "message": "BAraka: PAYME orqali $29/oy (Pro Autopilot) toʻlovi avtomatik faollashtirildi.",
+      "createdAt": "2026-12-17T19:01:02.471Z"
+    },
+    {
+      "id": "log_1797534061870_dzqh",
+      "type": "BILLING_WEBHOOK_OK",
+      "message": "BAraka: PAYME orqali $29/oy (Pro Autopilot) toʻlovi avtomatik faollashtirildi.",
+      "createdAt": "2026-12-17T19:01:01.870Z"
+    },
+    {
+      "id": "log_1797534061120_t01u",
+      "type": "BILLING_WEBHOOK_OK",
+      "message": "BAraka: PAYME orqali $29/oy (Pro Autopilot) toʻlovi avtomatik faollashtirildi.",
+      "createdAt": "2026-12-17T19:01:01.120Z"
+    },
+    {
+      "id": "log_1797533984205_m332",
+      "type": "SELF_SERVE_SIGNUP",
+      "message": "Yangi biznes avtonom roʻyxatdan oʻtdi: BAraka (Starter (Free)).",
+      "createdAt": "2026-12-17T18:59:44.205Z"
+    },
     {
       "id": "log_1",
       "type": "REVIEW_INVITE_DISPATCHED",

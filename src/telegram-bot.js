@@ -1,5 +1,5 @@
 const { PLANS, readDb, writeDb, appendLog } = require('./db');
-const { calculateMetrics, runAutonomousCycle } = require('./automation');
+const { calculateMetrics, runAutonomousCycle, approvePaymentRequest } = require('./automation');
 
 function getBotToken() {
   return (process.env.TELEGRAM_BOT_TOKEN || '').trim();
@@ -31,6 +31,7 @@ function mainKeyboard() {
   return {
     keyboard: [
       [{ text: '📊 /kpi' }, { text: '🛡 /alerts' }],
+      [{ text: '💳 /pending' }, { text: '🤝 /ref' }],
       [{ text: '🏢 /workspaces' }, { text: '⚡ /cycle' }],
       [{ text: '📌 /setowner' }]
     ],
@@ -55,9 +56,12 @@ async function handleTelegramCommand(rawText, chatId) {
       `Ushbu bot orqali biznesingizni masofadan boshqarasiz:\n\n` +
       `📊 /kpi — MRR, sof foyda va maqsad holati\n` +
       `🛡 /alerts — 1–3★ yashirin salbiy fikrlar\n` +
+      `💳 /pending — Tasdiqlashni kutayotgan toʻlovlar\n` +
+      `🤝 /ref — Doʻstini olib kelgan hamkorlar statistikasi\n` +
       `🏢 /workspaces — Faol bizneslar roʻyxati\n` +
       `⚡ /cycle — Avtopilot siklini hozir yuritish\n` +
       `➕ <code>/newbiz Klinika Nomi</code> — Yangi biznes ochish\n` +
+      `✅ <code>/approve pay_id</code> — Toʻlovni tasdiqlab Pro yoqish\n` +
       `📌 /setowner — Shu chatni bildirishnomalar uchun egasi sifatida belgilash`
     );
   }
@@ -158,6 +162,62 @@ async function handleTelegramCommand(rawText, chatId) {
       `✅ <b>${ws.name}</b> yaratildi!\n\n` +
       `🔗 Sharh yigʻish havolasi:\n${appUrl}/collect.html?w=${ws.slug}\n\n` +
       `💻 Saytga qoʻyish kodi:\n<code>&lt;script src="${appUrl}/widget.js" data-workspace="${ws.slug}" async&gt;&lt;/script&gt;</code>`
+    );
+  }
+
+  if (cmd === '/pending') {
+    const db = readDb();
+    const pending = db.paymentRequests.filter((p) => p.status === 'pending');
+    if (!pending.length) {
+      return `✅ Tasdiqlashni kutayotgan toʻlovlar yoʻq.`;
+    }
+    return (
+      `💳 <b>Kutayotgan Toʻlovlar (${pending.length} ta)</b>\n\n` +
+      pending
+        .slice(0, 10)
+        .map(
+          (p) =>
+            `• <b>${p.workspaceName}</b> — $${p.amountUsd} (${p.plan.toUpperCase()})\n` +
+            `  Aloqa: ${p.contact || '—'}\n` +
+            `  Tasdiqlash: <code>/approve ${p.id}</code>`
+        )
+        .join('\n\n')
+    );
+  }
+
+  if (cmd === '/approve') {
+    const paymentId = text.replace(/^\/approve\s*/i, '').trim();
+    if (!paymentId) {
+      return `Foydalanish: <code>/approve pay_xxxx</code>`;
+    }
+    try {
+      const db = readDb();
+      const res = await approvePaymentRequest(db, paymentId);
+      writeDb(db);
+      return (
+        `✅ <b>Toʻlov Tasdiqlandi!</b>\n` +
+        `Biznes: ${res.workspace.name}\n` +
+        `Yangi tarif: <b>${res.workspace.plan.toUpperCase()}</b> ($${res.paymentRequest.amountUsd}/oy)\n` +
+        `Sayt vidjeti endi oq-yorliq (white-label) rejimida ishlaydi!`
+      );
+    } catch (err) {
+      return `❌ Xato: ${err.message}`;
+    }
+  }
+
+  if (cmd === '/ref') {
+    const db = readDb();
+    if (!db.referrals.length) {
+      return `🤝 Hozircha referral orqali kelgan mijozlar yoʻq.`;
+    }
+    const converted = db.referrals.filter((r) => r.status === 'converted').length;
+    return (
+      `🤝 <b>Referral (Doʻstini Olib Kelish) Statistikasi</b>\n` +
+      `Jami takliflar: <b>${db.referrals.length}</b> | Pullik boʻlgan: <b>${converted}</b>\n\n` +
+      db.referrals
+        .slice(0, 6)
+        .map((r) => `• ${r.referrerSlug} → <b>${r.referredName}</b> (${r.status}, +$${r.rewardUsd})`)
+        .join('\n')
     );
   }
 

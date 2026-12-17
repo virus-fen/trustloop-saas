@@ -391,6 +391,10 @@
 
   <script src="/widget.js" data-workspace="shifo-dental" data-theme="dark" data-target="#heroWidgetMount"></script>
   <script>
+    const urlRef = new URLSearchParams(window.location.search).get('ref');
+    if (urlRef) {
+      localStorage.setItem('trustloop_ref', urlRef);
+    }
     function recalcProfit() {
       const pro = Number(document.getElementById('proSlider').value);
       const agency = Number(document.getElementById('agencySlider').value);
@@ -428,9 +432,11 @@
           name: document.getElementById('sName').value,
           category: document.getElementById('sCat').value,
           ownerEmail: document.getElementById('sEmail').value,
-          plan: document.getElementById('sPlan').value
+          plan: 'free',
+          referredBy: localStorage.getItem('trustloop_ref') || ''
         })
       });
+      const chosenPlan = document.getElementById('sPlan').value;
       const data = await res.json();
       if (!res.ok) {
         alert(data.error || 'Xatolik yuz berdi');
@@ -444,9 +450,9 @@
           <strong style="color:#6ee7b7;">✓ Biznesingiz tayyor!</strong>
           <p style="font-size:13px;margin:8px 0;">Saytingizga qoʻyish uchun kod:</p>
           <div class="code-box" style="margin:6px 0;">&lt;script src="${window.location.origin}/widget.js" data-workspace="${data.workspace.slug}"&gt;&lt;/script&gt;</div>
-          <div style="display:flex;gap:8px;margin-top:12px;">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
             <a class="btn btn-accent" style="flex:1;" href="/dashboard.html?w=${data.workspace.slug}">Panelga oʻtish</a>
-            <a class="btn btn-outline" style="flex:1;" href="${data.collectorUrl}">Sharh sahifasi</a>
+            ${chosenPlan !== 'free' ? `<a class="btn btn-primary" style="flex:1;" href="/upgrade.html?w=${data.workspace.slug}&plan=${chosenPlan}">${chosenPlan.toUpperCase()} ga oʻtish →</a>` : `<a class="btn btn-outline" style="flex:1;" href="${data.collectorUrl}">Sharh sahifasi</a>`}
           </div>
         </div>
       `;

@@ -134,9 +134,11 @@
           </h3>
           <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;align-items:center;">
             <span class="pill pill-ok" id="wsPlanBadge">Plan</span>
+            <a id="upgradeLink" href="/upgrade.html" class="btn btn-accent btn-sm">💎 Tarifni Koʻtarish (Pro/Agency)</a>
             <a id="collectorLink" href="#" target="_blank" class="btn btn-primary btn-sm">Mijoz Sharh Sahifasini Ochish ↗</a>
             <button class="btn btn-outline btn-sm" onclick="copySnippet()">Embed Kodni Nusxalash</button>
           </div>
+          <div id="roiBox" style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:13px;color:#a7f3d0;"></div>
           <div class="code-box" id="embedSnippet"></div>
           <div style="font-size:13px;color:#94a3b8;margin-bottom:8px;">Jonli Embed Vidjet Koʻrinishi:</div>
           <div id="liveWidgetPreview"></div>
@@ -152,6 +154,38 @@
       </div>
 
       <div>
+        <div class="panel">
+          <h3>📱 Resepshen QR Kodi (Mijozlar Uchun)</h3>
+          <p style="font-size:12.5px;color:#94a3b8;margin-top:0;">
+            Ushbu QR kodni chop etib kassaga yoki stolga qoʻying — mijozlar telefonida skanerlab 20 soniyada sharh qoldiradi:
+          </p>
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+            <img id="qrImg" alt="QR Code" style="width:120px;height:120px;border-radius:10px;background:#fff;padding:6px;" />
+            <div style="flex:1;min-width:160px;">
+              <a id="qrDownload" download="trustloop-qr.png" href="#" class="btn btn-primary btn-sm" style="margin-bottom:8px;">⬇ QR Rasmni Yuklab Olish</a>
+              <div style="font-size:12px;color:#94a3b8;">4–5★ baholar Google Maps ga yoʻnaltiriladi; 1–3★ shikoyatlar sizga keladi.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>🤝 Doʻstini Olib Kelish (30% Doimiy Bonus)</h3>
+          <p style="font-size:12.5px;color:#94a3b8;margin-top:0;">
+            Har bir doʻstingiz Pro ($29) yoki Agency ($79) ga oʻtsa, sizga har oy <strong>30% bonus ($8.70–$23.70)</strong> yoziladi!
+          </p>
+          <div class="code-box" id="refLinkBox" style="margin-bottom:10px;"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <button class="btn btn-accent btn-sm" onclick="copyRefLink()">Taklif Havolasini Nusxalash</button>
+            <strong id="refCredits" style="color:#34d399;font-size:14px;">Bonus: $0</strong>
+          </div>
+          <div id="refList" style="font-size:12.5px;color:#cbd5e1;"></div>
+        </div>
+
+        <div class="panel" id="pendingPaymentsPanel" style="display:none;">
+          <h3>💳 Tasdiqlashni Kutayotgan Toʻlovlar</h3>
+          <div id="pendingPaymentsList"></div>
+        </div>
+
         <div class="panel">
           <h3>Avtomatik Billing Webhook Simulyatori</h3>
           <p style="font-size:12.5px;color:#94a3b8;margin-top:0;">
@@ -233,9 +267,52 @@
       const ws = data.workspace;
 
       document.getElementById('wsPlanBadge').textContent = `${data.planDetails.name} • $${data.planDetails.priceMonthly}/oy (${ws.subscriptionStatus})`;
+      document.getElementById('upgradeLink').href = `/upgrade.html?w=${ws.slug}&plan=pro`;
       document.getElementById('collectorLink').href = `/collect.html?w=${ws.slug}`;
       document.getElementById('embedSnippet').textContent =
         `<script src="${window.location.origin}/widget.js" data-workspace="${ws.slug}" data-theme="light" async><\/script>`;
+
+      if (data.roi) {
+        document.getElementById('roiBox').innerHTML =
+          `📈 <strong>TrustLoop ROI Qiymati:</strong> Vidjet <strong>${data.roi.widgetViews.toLocaleString()}</strong> marta koʻrildi • ` +
+          `<strong>${data.roi.shieldedNegativeReviews} ta</strong> salbiy sharh ushlab qolindi • ` +
+          `Taxminiy saqlangan daromad: <strong>~$${data.roi.estimatedSavedRevenueUsd.toLocaleString()}</strong>`;
+      }
+
+      // Referral block
+      document.getElementById('refLinkBox').textContent = `${window.location.origin}/?ref=${ws.referralCode || ws.slug}`;
+      document.getElementById('refCredits').textContent = `Jamgʻarilgan bonus: $${ws.referralCreditsUsd || 0}`;
+      document.getElementById('refList').innerHTML = (data.referrals && data.referrals.length)
+        ? data.referrals.map((r) => `• ${r.referredName} (${r.status}) — +$${r.rewardUsd}`).join('<br/>')
+        : 'Hozircha taklif qilingan doʻstlar yoʻq.';
+
+      // Pending payments block
+      const pendPanel = document.getElementById('pendingPaymentsPanel');
+      if (data.pendingPayments && data.pendingPayments.length) {
+        pendPanel.style.display = 'block';
+        document.getElementById('pendingPaymentsList').innerHTML = data.pendingPayments
+          .map(
+            (p) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #334155;">
+            <span style="font-size:12.5px;"><strong>${p.plan.toUpperCase()} ($${p.amountUsd})</strong> • ${p.contact}</span>
+            <button class="btn btn-accent btn-sm" onclick="approvePayment('${p.id}')">✓ Tasdiqlash</button>
+          </div>`
+          )
+          .join('');
+      } else {
+        pendPanel.style.display = 'none';
+      }
+
+      // Load scannable QR code
+      fetch('/api/qr/' + encodeURIComponent(ws.slug))
+        .then((r) => r.json())
+        .then((qr) => {
+          if (qr.dataUrl) {
+            document.getElementById('qrImg').src = qr.dataUrl;
+            document.getElementById('qrDownload').href = qr.dataUrl;
+            document.getElementById('qrDownload').download = `${ws.slug}-qr.png`;
+          }
+        });
 
       // Mount fresh live widget
       const mount = document.getElementById('liveWidgetPreview');
@@ -276,6 +353,16 @@
     function copySnippet() {
       const text = document.getElementById('embedSnippet').textContent;
       navigator.clipboard.writeText(text).then(() => alert('Embed kod nusxalandi!'));
+    }
+
+    function copyRefLink() {
+      const text = document.getElementById('refLinkBox').textContent;
+      navigator.clipboard.writeText(text).then(() => alert('Referral havola nusxalandi!'));
+    }
+
+    async function approvePayment(id) {
+      await fetch('/api/payments/' + encodeURIComponent(id) + '/approve', { method: 'POST' });
+      await loadDashboard();
     }
 
     async function moderateReview(id, status) {

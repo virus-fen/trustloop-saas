@@ -170,6 +170,35 @@ async function processBillingWebhook(db, { workspaceSlug, provider = 'stripe', e
     await notifyOwnerTelegram(
       `💰 <b>Yangi Avtomatik Toʻlov!</b>\nBiznes: ${ws.name}\nTarif: ${planObj.name} ($${planObj.priceMonthly}/oy)\nToʻlov tizimi: ${provider}`
     );
+
+    // Award 30% referral bonus if referred by an existing partner/customer
+    if (ws.referredBy && planObj.priceMonthly > 0) {
+      const referrer = db.workspaces.find((w) => w.slug === ws.referredBy || w.referralCode === ws.referredBy);
+      if (referrer) {
+        const rewardUsd = Number((planObj.priceMonthly * 0.3).toFixed(2));
+        referrer.referralCreditsUsd = Number(((referrer.referralCreditsUsd || 0) + rewardUsd).toFixed(2));
+        const existingRef = db.referrals.find((r) => r.referredSlug === ws.slug);
+        if (existingRef) {
+          existingRef.status = 'converted';
+          existingRef.rewardUsd = Number(((existingRef.rewardUsd || 0) + rewardUsd).toFixed(2));
+        } else {
+          db.referrals.unshift({
+            id: 'ref_' + Date.now(),
+            referrerSlug: referrer.slug,
+            referredSlug: ws.slug,
+            referredName: ws.name,
+            status: 'converted',
+            rewardUsd,
+            createdAt: new Date().toISOString()
+          });
+        }
+        appendLog(
+          db,
+          'REFERRAL_REWARD_CREDITED',
+          `${referrer.name} doʻstini (${ws.name}) olib kelgani uchun +$${rewardUsd} (30%) bonus oldi.`
+        );
+      }
+    }
   } else if (eventType === 'payment.failed') {
     ws.subscriptionStatus = 'past_due';
     appendLog(
@@ -230,6 +259,65 @@ async function runAutonomousCycle({ forceDigest = false } = {}) {
   };
 }
 
+async function createPaymentRequest(db, { workspaceSlug, plan = 'pro', method = 'card_or_payme', contact = '', note = '' }) {
+  const ws = db.workspaces.find((w) => w.slug === workspaceSlug);
+  if (!ws) throw new Error('Workspace topilmadi');
+  const targetPlan = PLANS[plan] && PLANS[plan].priceMonthly > 0 ? plan : 'pro';
+  const planObj = PLANS[targetPlan];
+
+  const reqObj = {
+    id: 'pay_' + Date.now().toString(36),
+    workspaceSlug: ws.slug,
+    workspaceName: ws.name,
+    plan: targetPlan,
+    amountUsd: planObj.priceMonthly,
+    method: String(method || 'card_or_payme').slice(0, 40),
+    contact: String(contact || ws.ownerEmail || '').slice(0, 100),
+    note: String(note || '').slice(0, 200),
+    status: 'pending',
+    createdAt: new Date().toISOString(),
+    approvedAt: null
+  };
+
+  db.paymentRequests.unshift(reqObj);
+  appendLog(
+    db,
+    'PAYMENT_REQUEST_CREATED',
+    `${ws.name}: ${planObj.name} ($${planObj.priceMonthly}) uchun toʻlov soʻrovi yuborildi (${reqObj.id}).`
+  );
+
+  await notifyOwnerTelegram(
+    `💳 <b>Yangi Toʻlov Soʻrovi!</b>\n` +
+      `ID: <code>${reqObj.id}</code>\n` +
+      `Biznes: ${ws.name}\n` +
+      `Tarif: ${planObj.name} ($${planObj.priceMonthly}/oy)\n` +
+      `Usul: ${reqObj.method}\n` +
+      `Aloqa: ${reqObj.contact}\n` +
+      `Izoh: ${reqObj.note || '—'}\n\n` +
+      `Tasdiqlash uchun yuboring:\n<code>/approve ${reqObj.id}</code>`
+  );
+
+  return reqObj;
+}
+
+async function approvePaymentRequest(db, paymentId) {
+  const reqObj = db.paymentRequests.find((p) => p.id === paymentId);
+  if (!reqObj) throw new Error('Toʻlov soʻrovi topilmadi');
+  if (reqObj.status === 'approved') {
+    const ws = db.workspaces.find((w) => w.slug === reqObj.workspaceSlug);
+    return { paymentRequest: reqObj, workspace: ws, alreadyApproved: true };
+  }
+  reqObj.status = 'approved';
+  reqObj.approvedAt = new Date().toISOString();
+  const ws = await processBillingWebhook(db, {
+    workspaceSlug: reqObj.workspaceSlug,
+    provider: reqObj.method || 'manual_instant',
+    eventType: 'payment.succeeded',
+    plan: reqObj.plan
+  });
+  return { paymentRequest: reqObj, workspace: ws, alreadyApproved: false };
+}
+
 function startScheduler() {
   const minutes = Math.max(1, Number(process.env.AUTOMATION_INTERVAL_MINUTES) || 60);
   const timer = setInterval(() => {
@@ -246,6 +334,8 @@ module.exports = {
   calculateMetrics,
   processReviewSubmission,
   processBillingWebhook,
+  createPaymentRequest,
+  approvePaymentRequest,
   runAutonomousCycle,
   startScheduler
 };

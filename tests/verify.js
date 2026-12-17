@@ -22,12 +22,12 @@ async function run() {
     const health = await fetch(`${baseUrl}/health`).then((r) => r.json());
     assert.strictEqual(health.status, 'ok');
 
-    for (const p of ['/', '/dashboard.html', '/collect.html?w=shifo-dental', '/widget.js']) {
+    for (const p of ['/', '/dashboard.html', '/collect.html?w=shifo-dental', '/upgrade.html?w=shifo-dental', '/widget.js']) {
       const res = await fetch(`${baseUrl}${p}`);
       assert.strictEqual(res.status, 200, `Expected 200 for ${p}`);
     }
 
-    // 2. Self-Serve Workspace Creation
+    // 2. Self-Serve Workspace Creation with Referral
     const wsRes = await fetch(`${baseUrl}/api/workspaces`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -35,7 +35,8 @@ async function run() {
         name: 'Test Auto Clinic',
         category: 'Klinika',
         ownerEmail: 'test@clinic.uz',
-        plan: 'free'
+        plan: 'free',
+        referredBy: 'shifo-dental'
       })
     });
     assert.strictEqual(wsRes.status, 201);
@@ -124,6 +125,33 @@ async function run() {
 
     const newBizReply = await handleTelegramCommand('/newbiz Telegram Test Spa', '999000111');
     assert.ok(newBizReply.includes('Telegram Test Spa'), 'Expected /newbiz creation confirmation');
+
+    // 8b. QR Code + Payment Request + Telegram /pending & /approve + Referral Credit
+    const qrRes = await fetch(`${baseUrl}/api/qr/${slug}`).then((r) => r.json());
+    assert.ok(qrRes.dataUrl && qrRes.dataUrl.startsWith('data:image/png;base64,'), 'Expected valid PNG QR dataUrl');
+
+    const payReqRes = await fetch(`${baseUrl}/api/payments/request`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        workspaceSlug: slug,
+        plan: 'pro',
+        method: 'payme',
+        contact: '@test_clinic',
+        note: 'Test check #101'
+      })
+    }).then((r) => r.json());
+    assert.strictEqual(payReqRes.ok, true);
+    const payId = payReqRes.paymentRequest.id;
+
+    const pendingReply = await handleTelegramCommand('/pending', '999000111');
+    assert.ok(pendingReply.includes(payId), 'Expected pending payment ID in /pending');
+
+    const approveReply = await handleTelegramCommand(`/approve ${payId}`, '999000111');
+    assert.ok(approveReply.includes('PRO'), 'Expected Pro upgrade confirmation on /approve');
+
+    const refReply = await handleTelegramCommand('/ref', '999000111');
+    assert.ok(refReply.includes('Test Auto Clinic'), 'Expected referred business in /ref');
 
     // 9. PPTX Artifact check
     assert.ok(fs.existsSync(PPTX_PATH), 'PPTX file missing');

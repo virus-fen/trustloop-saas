@@ -55,7 +55,10 @@ function createSeedData() {
         externalReviewUrl: 'https://maps.google.com/?q=Shifo+Dental+Tashkent',
         brandColor: '#0F766E',
         createdAt: iso(28),
-        widgetViews: 14230
+        widgetViews: 14230,
+        referralCode: 'shifo-dental',
+        referredBy: null,
+        referralCreditsUsd: 8.7
       },
       {
         id: 'ws_2',
@@ -68,7 +71,10 @@ function createSeedData() {
         externalReviewUrl: 'https://maps.google.com/?q=EduSpark+Academy',
         brandColor: '#4F46E5',
         createdAt: iso(21),
-        widgetViews: 22180
+        widgetViews: 22180,
+        referralCode: 'najot-academy',
+        referredBy: 'shifo-dental',
+        referralCreditsUsd: 0
       },
       {
         id: 'ws_3',
@@ -81,7 +87,10 @@ function createSeedData() {
         externalReviewUrl: 'https://maps.google.com/?q=Aura+Beauty',
         brandColor: '#DB2777',
         createdAt: iso(12),
-        widgetViews: 10500
+        widgetViews: 10500,
+        referralCode: 'aura-beauty',
+        referredBy: null,
+        referralCreditsUsd: 0
       }
     ],
     reviews: [
@@ -222,6 +231,18 @@ function createSeedData() {
         message: 'EduSpark Online Academy (Agency Scale - $79/oy) avtomatik toʻlovi tasdiqlandi.',
         createdAt: iso(21)
       }
+    ],
+    paymentRequests: [],
+    referrals: [
+      {
+        id: 'ref_1',
+        referrerSlug: 'shifo-dental',
+        referredSlug: 'najot-academy',
+        referredName: 'EduSpark Online Academy',
+        status: 'converted',
+        rewardUsd: 8.7,
+        createdAt: iso(21)
+      }
     ]
   };
 }
@@ -239,7 +260,14 @@ function ensureDb() {
 function readDb() {
   ensureDb();
   const raw = fs.readFileSync(DB_PATH, 'utf8');
-  return JSON.parse(raw);
+  const db = JSON.parse(raw);
+  db.paymentRequests = db.paymentRequests || [];
+  db.referrals = db.referrals || [];
+  for (const ws of db.workspaces || []) {
+    if (!ws.referralCode) ws.referralCode = ws.slug;
+    if (typeof ws.referralCreditsUsd !== 'number') ws.referralCreditsUsd = 0;
+  }
+  return db;
 }
 
 function writeDb(data) {

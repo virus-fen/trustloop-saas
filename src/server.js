@@ -1,5 +1,6 @@
 const express = require('express');
 const path = require('path');
+const QRCode = require('qrcode');
 const { loadEnv } = require('./env');
 loadEnv();
 
@@ -8,6 +9,8 @@ const {
   calculateMetrics,
   processReviewSubmission,
   processBillingWebhook,
+  createPaymentRequest,
+  approvePaymentRequest,
   runAutonomousCycle,
   startScheduler
 } = require('./automation');
@@ -64,7 +67,7 @@ app.get('/api/workspaces', (req, res) => {
 
 // Self-serve workspace creation (Zero-touch onboarding)
 app.post('/api/workspaces', (req, res) => {
-  const { name, category, ownerEmail, plan = 'free', externalReviewUrl, brandColor } = req.body || {};
+  const { name, category, ownerEmail, plan = 'free', externalReviewUrl, brandColor, referredBy } = req.body || {};
   if (!name || String(name).trim().length < 2) {
     return res.status(400).json({ error: 'Biznes nomini kiriting (kamida 2 ta belgi).' });
   }
@@ -82,6 +85,10 @@ app.post('/api/workspaces', (req, res) => {
     slug = `${baseSlug}-${counter++}`;
   }
 
+  const referrer = referredBy
+    ? db.workspaces.find((w) => w.slug === referredBy || w.referralCode === referredBy)
+    : null;
+
   const selectedPlan = PLANS[plan] ? plan : 'free';
   const workspace = {
     id: 'ws_' + Date.now(),
@@ -94,25 +101,40 @@ app.post('/api/workspaces', (req, res) => {
     externalReviewUrl: String(externalReviewUrl || `https://maps.google.com/?q=${encodeURIComponent(name)}`).trim(),
     brandColor: /^#[0-9a-fA-F]{6}$/.test(brandColor || '') ? brandColor : '#4F46E5',
     createdAt: new Date().toISOString(),
-    widgetViews: 0
+    widgetViews: 0,
+    referralCode: slug,
+    referredBy: referrer ? referrer.slug : null,
+    referralCreditsUsd: 0
   };
 
   db.workspaces.unshift(workspace);
+  if (referrer) {
+    db.referrals.unshift({
+      id: 'ref_' + Date.now(),
+      referrerSlug: referrer.slug,
+      referredSlug: workspace.slug,
+      referredName: workspace.name,
+      status: 'signed_up',
+      rewardUsd: 0,
+      createdAt: new Date().toISOString()
+    });
+  }
   appendLog(
     db,
     'SELF_SERVE_SIGNUP',
-    `Yangi biznes avtonom roʻyxatdan oʻtdi: ${workspace.name} (${PLANS[selectedPlan].name}).`
+    `Yangi biznes avtonom roʻyxatdan oʻtdi: ${workspace.name} (${PLANS[selectedPlan].name})${referrer ? ` • Taklif qiluvchi: ${referrer.name}` : ''}.`
   );
   writeDb(db);
 
   res.status(201).json({
     workspace,
     collectorUrl: `/collect.html?w=${workspace.slug}`,
+    referralUrl: `/?ref=${workspace.referralCode}`,
     embedSnippet: `<script src="${process.env.APP_URL || ''}/widget.js" data-workspace="${workspace.slug}" data-theme="light" async></script>`
   });
 });
 
-// Get workspace + reviews for dashboard or collector
+// Get workspace + reviews + referrals + ROI for dashboard or collector
 app.get('/api/workspaces/:slug', (req, res) => {
   const db = readDb();
   const ws = db.workspaces.find((w) => w.slug === req.params.slug);
@@ -120,7 +142,70 @@ app.get('/api/workspaces/:slug', (req, res) => {
     return res.status(404).json({ error: 'Workspace topilmadi' });
   }
   const reviews = db.reviews.filter((r) => r.workspaceSlug === ws.slug);
-  res.json({ workspace: ws, reviews, planDetails: PLANS[ws.plan] || PLANS.free });
+  const referrals = db.referrals.filter((r) => r.referrerSlug === ws.slug);
+  const pendingPayments = db.paymentRequests.filter((p) => p.workspaceSlug === ws.slug && p.status === 'pending');
+  const shieldedCount = reviews.filter((r) => r.status === 'private_alert').length;
+  res.json({
+    workspace: ws,
+    reviews,
+    referrals,
+    pendingPayments,
+    roi: {
+      widgetViews: ws.widgetViews || 0,
+      shieldedNegativeReviews: shieldedCount,
+      estimatedSavedRevenueUsd: shieldedCount * 250 + Math.round((ws.widgetViews || 0) * 0.03)
+    },
+    planDetails: PLANS[ws.plan] || PLANS.free
+  });
+});
+
+// Generate scannable QR code for reception/table poster
+app.get('/api/qr/:slug', async (req, res) => {
+  const db = readDb();
+  const ws = db.workspaces.find((w) => w.slug === req.params.slug);
+  if (!ws) return res.status(404).json({ error: 'Workspace topilmadi' });
+  const origin = process.env.APP_URL || `${req.protocol}://${req.get('host')}`;
+  const collectorUrl = `${origin}/collect.html?w=${ws.slug}`;
+  const dataUrl = await QRCode.toDataURL(collectorUrl, { width: 320, margin: 2 });
+  res.json({ collectorUrl, dataUrl });
+});
+
+// Public payment channels configured by founder in .env
+app.get('/api/payment-config', (req, res) => {
+  res.json({
+    cardNumber: (process.env.PAYMENT_CARD_NUMBER || '').trim(),
+    cardHolder: (process.env.PAYMENT_CARD_HOLDER || '').trim(),
+    paymeUrl: (process.env.PAYME_CHECKOUT_URL || '').trim(),
+    clickUrl: (process.env.CLICK_CHECKOUT_URL || '').trim(),
+    stripeProLink: (process.env.STRIPE_PRO_LINK || '').trim(),
+    stripeAgencyLink: (process.env.STRIPE_AGENCY_LINK || '').trim()
+  });
+});
+
+// Customer submits payment confirmation -> founder gets Telegram alert with /approve <id>
+app.post('/api/payments/request', async (req, res) => {
+  try {
+    const db = readDb();
+    const { workspaceSlug, plan, method, contact, note } = req.body || {};
+    if (!workspaceSlug) return res.status(400).json({ error: 'workspaceSlug majburiy' });
+    const reqObj = await createPaymentRequest(db, { workspaceSlug, plan, method, contact, note });
+    writeDb(db);
+    res.status(201).json({ ok: true, paymentRequest: reqObj });
+  } catch (err) {
+    res.status(404).json({ error: err.message });
+  }
+});
+
+// Approve pending payment request (used by Admin UI or Telegram /approve)
+app.post('/api/payments/:id/approve', async (req, res) => {
+  try {
+    const db = readDb();
+    const result = await approvePaymentRequest(db, req.params.id);
+    writeDb(db);
+    res.json({ ok: true, ...result, metrics: calculateMetrics(db).current });
+  } catch (err) {
+    res.status(404).json({ error: err.message });
+  }
 });
 
 // Public widget feed (tracks views & viral badge impressions)

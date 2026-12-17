@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrustLoop — Tarifni Faollashtirish (Pro / Agency)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0b1120;
+      color: #f8fafc;
+      padding: 28px 16px;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; }
+    .card {
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 18px;
+      padding: 28px;
+      margin-bottom: 18px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 8px; font-size: 26px; }
+    .muted { color: #94a3b8; font-size: 14px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 18px 0; }
+    .plan-opt {
+      border: 2px solid #334155;
+      border-radius: 14px;
+      padding: 16px;
+      cursor: pointer;
+      background: #0f172a;
+    }
+    .plan-opt.active { border-color: #6366f1; background: rgba(99, 102, 241, 0.12); }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 6px; color: #cbd5e1; }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #0b1120;
+      color: #fff;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: 11px;
+      font-weight: 700;
+      font-size: 14px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-primary { background: #6366f1; color: #fff; width: 100%; margin-top: 16px; }
+    .btn-accent { background: #10b981; color: #052e16; }
+    .pay-box {
+      background: #0f172a;
+      border: 1px dashed #475569;
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 14px;
+      font-size: 14px;
+    }
+    @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div style="margin-bottom:14px;">
+      <a href="/dashboard.html" style="color:#94a3b8;text-decoration:none;font-size:13.5px;">← Boshqaruv paneliga qaytish</a>
+    </div>
+
+    <div class="card">
+      <div class="badge">🛡 14 Kunlik Sinov • Istalgan Payt Bekor Qilish Kafolati</div>
+      <h1 id="wsTitle">Tarifni Faollashtirish</h1>
+      <p class="muted">Oq-yorliq (brendingsiz) vidjet, avtomatik Telegram/Email sharh takliflari va Google Maps yoʻnaltirishini yoqing.</p>
+
+      <div class="grid">
+        <div class="plan-opt active" id="optPro" onclick="selectPlan('pro')">
+          <div style="font-weight:700;font-size:16px;">Pro Autopilot</div>
+          <div style="font-size:26px;font-weight:800;color:#818cf8;margin:6px 0;">$29 <span style="font-size:13px;color:#94a3b8;">/oy</span></div>
+          <div class="muted">500 ta sharh, brendingsiz vidjet, avtomatik takliflar</div>
+        </div>
+        <div class="plan-opt" id="optAgency" onclick="selectPlan('agency')">
+          <div style="font-weight:700;font-size:16px;">Agency Scale</div>
+          <div style="font-size:26px;font-weight:800;color:#34d399;margin:6px 0;">$79 <span style="font-size:13px;color:#94a3b8;">/oy</span></div>
+          <div class="muted">5,000 ta sharh, koʻp filiallar, CRM webhooklar</div>
+        </div>
+      </div>
+
+      <div class="pay-box" id="paymentChannels">Yuklanmoqda...</div>
+
+      <form id="payForm">
+        <label for="payMethod">Toʻlov usuli</label>
+        <select id="payMethod">
+          <option value="payme">Payme / Click</option>
+          <option value="card">Bank kartasi oʻtkazmasi (Uzcard / Humo / Visa)</option>
+          <option value="stripe">Stripe / Xalqaro karta</option>
+        </select>
+
+        <label for="payContact">Aloqa uchun Telegram (@username) yoki telefon</label>
+        <input id="payContact" required placeholder="Masalan: @shifodental_admin yoki +99890..." />
+
+        <label for="payNote">Toʻlov cheki raqami yoki izoh (ixtiyoriy)</label>
+        <textarea id="payNote" rows="2" placeholder="Masalan: 370,000 soʻm Payme orqali oʻtkazildi"></textarea>
+
+        <button type="submit" class="btn btn-primary" id="submitPayBtn">Toʻlovni Tasdiqlashga Yuborish →</button>
+      </form>
+
+      <div id="doneBox" style="display:none;margin-top:16px;padding:16px;border-radius:12px;background:#064e3b;border:1px solid #10b981;"></div>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const slug = params.get('w') || 'aura-beauty';
+    let selectedPlan = params.get('plan') === 'agency' ? 'agency' : 'pro';
+    let payConfig = {};
+
+    function selectPlan(p) {
+      selectedPlan = p;
+      document.getElementById('optPro').classList.toggle('active', p === 'pro');
+      document.getElementById('optAgency').classList.toggle('active', p === 'agency');
+      renderChannels();
+    }
+
+    function renderChannels() {
+      const el = document.getElementById('paymentChannels');
+      const amount = selectedPlan === 'agency' ? '$79/oy' : '$29/oy';
+      const stripeUrl = selectedPlan === 'agency' ? payConfig.stripeAgencyLink : payConfig.stripeProLink;
+      let html = `<strong>Tanlangan tarif:</strong> ${selectedPlan.toUpperCase()} (${amount})<br/>`;
+
+      const links = [];
+      if (payConfig.paymeUrl) links.push(`<a class="btn btn-accent" style="padding:8px 12px;font-size:12.5px;" href="${payConfig.paymeUrl}" target="_blank">Payme orqali toʻlash ↗</a>`);
+      if (payConfig.clickUrl) links.push(`<a class="btn btn-accent" style="padding:8px 12px;font-size:12.5px;" href="${payConfig.clickUrl}" target="_blank">Click orqali toʻlash ↗</a>`);
+      if (stripeUrl) links.push(`<a class="btn btn-accent" style="padding:8px 12px;font-size:12.5px;" href="${stripeUrl}" target="_blank">Stripe karta ↗</a>`);
+
+      if (payConfig.cardNumber) {
+        html += `<div style="margin-top:8px;">💳 Karta: <code style="color:#38bdf8;font-size:14px;">${payConfig.cardNumber}</code> ${payConfig.cardHolder ? `(${payConfig.cardHolder})` : ''}</div>`;
+      }
+      if (links.length) {
+        html += `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">${links.join('')}</div>`;
+      }
+      if (!payConfig.cardNumber && !links.length) {
+        html += `<div style="margin-top:6px;color:#fbbf24;">Toʻlov soʻrovini yuboring — menejerimiz Telegram orqali 5 daqiqada hisob-faktura beradi va tarifni faollashtiradi.</div>`;
+      }
+      el.innerHTML = html;
+    }
+
+    Promise.all([
+      fetch('/api/workspaces/' + encodeURIComponent(slug)).then((r) => r.json()),
+      fetch('/api/payment-config').then((r) => r.json())
+    ]).then(([wsData, cfg]) => {
+      if (wsData.workspace) {
+        document.getElementById('wsTitle').textContent = `${wsData.workspace.name} — Tarifni Faollashtirish`;
+      }
+      payConfig = cfg || {};
+      selectPlan(selectedPlan);
+    });
+
+    document.getElementById('payForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitPayBtn');
+      btn.disabled = true;
+      btn.textContent = 'Yuborilmoqda...';
+
+      const res = await fetch('/api/payments/request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          workspaceSlug: slug,
+          plan: selectedPlan,
+          method: document.getElementById('payMethod').value,
+          contact: document.getElementById('payContact').value,
+          note: document.getElementById('payNote').value
+        })
+      });
+      const data = await res.json();
+      document.getElementById('payForm').style.display = 'none';
+      const box = document.getElementById('doneBox');
+      box.style.display = 'block';
+      box.innerHTML = `
+        <strong style="color:#6ee7b7;">✓ Soʻrovingiz qabul qilindi! (ID: ${data.paymentRequest.id})</strong>
+        <p style="margin:8px 0 0;font-size:13.5px;">Tasdiqlash xabari Telegram admin botga yuborildi. Tasdiqlanishi bilan Pro imkoniyatlari avtomatik yoqiladi.</p>
+      `;
+    });
+  </script>
+</body>
+</html>
