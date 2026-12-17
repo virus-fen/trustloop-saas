@@ -160,6 +160,18 @@ async function run() {
     const refReply = await handleTelegramCommand('/ref', '999000111');
     assert.ok(refReply.includes('Test Auto Clinic'), 'Expected referred business in /ref');
 
+    // 8c. Gemini AI endpoints check (works with key or clean fallback)
+    const aiStatus = await fetch(`${baseUrl}/api/ai/status`).then((r) => r.json());
+    assert.ok(aiStatus.model, 'Expected Gemini model name in /api/ai/status');
+
+    const aiReplyRes = await fetch(`${baseUrl}/api/reviews/${posRes.review.id}/ai-reply`, { method: 'POST' }).then((r) => r.json());
+    assert.strictEqual(aiReplyRes.ok, true);
+    assert.ok(aiReplyRes.text && aiReplyRes.text.length > 10, 'Expected AI reply draft text');
+
+    const aiPostRes = await fetch(`${baseUrl}/api/reviews/${posRes.review.id}/ai-post`, { method: 'POST' }).then((r) => r.json());
+    assert.strictEqual(aiPostRes.ok, true);
+    assert.ok(aiPostRes.text && aiPostRes.text.length > 10, 'Expected AI social post draft text');
+
     // 9. PPTX Artifact check
     assert.ok(fs.existsSync(PPTX_PATH), 'PPTX file missing');
     assert.ok(fs.statSync(PPTX_PATH).size > 10000, 'PPTX file unexpectedly small');

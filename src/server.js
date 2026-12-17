@@ -15,6 +15,7 @@ const {
   startScheduler
 } = require('./automation');
 const { processTelegramUpdate, startTelegramBot } = require('./telegram-bot');
+const { getGeminiConfig, generateReviewReply, generateSocialPost } = require('./gemini');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -307,6 +308,46 @@ app.patch('/api/reviews/:id', (req, res) => {
     writeDb(db);
   }
   res.json({ review: rev });
+});
+
+// Gemini AI status
+app.get('/api/ai/status', (req, res) => {
+  const cfg = getGeminiConfig();
+  res.json({ enabled: cfg.enabled, model: cfg.model });
+});
+
+// Gemini AI: Generate customer reply for any review
+app.post('/api/reviews/:id/ai-reply', async (req, res) => {
+  const db = readDb();
+  const rev = db.reviews.find((r) => r.id === req.params.id);
+  if (!rev) return res.status(404).json({ error: 'Sharh topilmadi' });
+  const ws = db.workspaces.find((w) => w.slug === rev.workspaceSlug) || { name: rev.workspaceSlug, category: '' };
+  const result = await generateReviewReply({
+    workspaceName: ws.name,
+    category: ws.category,
+    customerName: rev.customerName,
+    rating: rev.rating,
+    text: rev.text
+  });
+  rev.aiReplyDraft = result.text;
+  writeDb(db);
+  res.json({ ok: true, ...result });
+});
+
+// Gemini AI: Turn positive review into Instagram/Telegram post
+app.post('/api/reviews/:id/ai-post', async (req, res) => {
+  const db = readDb();
+  const rev = db.reviews.find((r) => r.id === req.params.id);
+  if (!rev) return res.status(404).json({ error: 'Sharh topilmadi' });
+  const ws = db.workspaces.find((w) => w.slug === rev.workspaceSlug) || { name: rev.workspaceSlug, category: '' };
+  const result = await generateSocialPost({
+    workspaceName: ws.name,
+    category: ws.category,
+    customerName: rev.customerName,
+    rating: rev.rating,
+    text: rev.text
+  });
+  res.json({ ok: true, ...result });
 });
 
 // Queue automated review invite

@@ -247,10 +247,13 @@
               </span>
             </div>
             <p style="margin:0 0 10px;font-size:13.5px;color:#cbd5e1;">"${r.text}"</p>
-            <div style="display:flex;gap:8px;">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
               <button class="btn btn-outline btn-sm" onclick="moderateReview('${r.id}','approved')">Vidjetga chiqarish</button>
               <button class="btn btn-outline btn-sm" onclick="moderateReview('${r.id}','private_alert')">Yashirish</button>
+              <button class="btn btn-primary btn-sm" onclick="aiDraft('${r.id}','ai-reply')">✨ AI Javob Yozish</button>
+              ${r.rating >= 4 ? `<button class="btn btn-accent btn-sm" onclick="aiDraft('${r.id}','ai-post')">📣 Instagram/TG Post</button>` : ''}
             </div>
+            <div id="aiBox_${r.id}" style="display:${r.aiReplyDraft ? 'block' : 'none'};margin-top:10px;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px;font-size:12.5px;color:#e2e8f0;white-space:pre-wrap;">${r.aiReplyDraft || ''}</div>
           </div>`).join('')
         : '<p style="color:#94a3b8;font-size:13px;">Hozircha sharhlar yoʻq. QR kod yoki sharh havolasini mijozlaringizga yuboring!</p>';
 
@@ -286,6 +289,16 @@
         body: JSON.stringify({ status })
       });
       loadCabinet();
+    }
+
+    async function aiDraft(id, endpoint) {
+      const box = document.getElementById('aiBox_' + id);
+      box.style.display = 'block';
+      box.textContent = '✨ Gemini AI yozmoqda...';
+      const res = await fetch(`/api/reviews/${encodeURIComponent(id)}/${endpoint}`, { method: 'POST' });
+      const data = await res.json();
+      const label = data.source === 'gemini' ? `🤖 Gemini (${data.model})` : '📝 Tayyor Shablon (GEMINI_API_KEY ulansa AI yozadi)';
+      box.innerHTML = `<strong style="color:#818cf8;display:block;margin-bottom:4px;">${label}:</strong>${data.text || ''}`;
     }
 
     async function queueInvite() {

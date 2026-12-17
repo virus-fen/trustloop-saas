@@ -1,4 +1,5 @@
 const { PLANS, readDb, writeDb, appendLog } = require('./db');
+const { analyzeNegativeAlert } = require('./gemini');
 
 async function notifyOwnerTelegram(message) {
   const token = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
@@ -121,8 +122,15 @@ async function processReviewSubmission(db, { workspaceSlug, customerName, custom
       'NEGATIVE_SHIELD_TRIGGERED',
       `${ws.name}: ${numRating}★ salbiy fikr (${review.customerName}) ommaviy vidjetdan yashirildi va menejerga shaxsiy ogohlantirish yuborildi.`
     );
+    const aiAnalysis = await analyzeNegativeAlert({
+      workspaceName: ws.name,
+      customerName: review.customerName,
+      rating: numRating,
+      text: review.text
+    });
+    const aiBlock = aiAnalysis ? `\n\n🤖 <b>Gemini AI Tahlili:</b>\n${aiAnalysis.text}` : '';
     await notifyOwnerTelegram(
-      `🛡 <b>TrustLoop Negative Shield</b>\nBiznes: ${ws.name}\nMijoz: ${review.customerName} (${numRating}★)\nFikr: ${review.text}\nHolat: Ommaviy vidjetdan himoyalandi.`
+      `🛡 <b>TrustLoop Negative Shield</b>\nBiznes: ${ws.name}\nMijoz: ${review.customerName} (${numRating}★)\nFikr: ${review.text}\nHolat: Ommaviy vidjetdan himoyalandi.${aiBlock}`
     );
   }
 
