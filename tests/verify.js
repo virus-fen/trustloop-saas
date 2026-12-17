@@ -22,10 +22,17 @@ async function run() {
     const health = await fetch(`${baseUrl}/health`).then((r) => r.json());
     assert.strictEqual(health.status, 'ok');
 
-    for (const p of ['/', '/dashboard.html', '/collect.html?w=shifo-dental', '/upgrade.html?w=shifo-dental', '/widget.js']) {
+    for (const p of ['/', '/dashboard.html', '/admin.html', '/collect.html?w=shifo-dental', '/upgrade.html?w=shifo-dental', '/widget.js']) {
       const res = await fetch(`${baseUrl}${p}`);
       assert.strictEqual(res.status, 200, `Expected 200 for ${p}`);
     }
+
+    // 1b. Admin protection check
+    const adminKey = process.env.ADMIN_KEY || 'trustloop-admin-2026';
+    const unauthMetrics = await fetch(`${baseUrl}/api/metrics`);
+    assert.strictEqual(unauthMetrics.status, 401, 'Expected 401 on /api/metrics without admin key');
+    const authMetrics = await fetch(`${baseUrl}/api/metrics`, { headers: { 'x-admin-key': adminKey } });
+    assert.strictEqual(authMetrics.status, 200, 'Expected 200 on /api/metrics with admin key');
 
     // 2. Self-Serve Workspace Creation with Referral
     const wsRes = await fetch(`${baseUrl}/api/workspaces`, {
@@ -107,7 +114,7 @@ async function run() {
     });
     const cycleRes = await fetch(`${baseUrl}/api/automation/run-cycle`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'x-admin-key': adminKey },
       body: JSON.stringify({ forceDigest: false })
     }).then((r) => r.json());
     assert.ok(cycleRes.sentInvites >= 1, 'Expected queued invite to be dispatched');

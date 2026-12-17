@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrustLoop — Asoschi Admin Paneli (Yopiq)</title>
+  <style>
+    :root { --bg:#0b1120; --surface:#111827; --card:#1e293b; --text:#f8fafc; --muted:#94a3b8; --primary:#6366f1; --accent:#10b981; --border:#334155; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
+    .topbar { background:#0f172a; border-bottom:1px solid var(--border); padding:14px 24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+    .container { max-width:1240px; margin:0 auto; padding:24px 20px; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; margin-bottom:24px; }
+    .kpi, .panel { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px; margin-bottom:18px; }
+    .kpi-lbl { font-size:12px; color:var(--muted); }
+    .kpi-val { font-size:26px; font-weight:800; margin-top:4px; }
+    .kpi-sub { font-size:12px; color:#34d399; margin-top:4px; }
+    .layout { display:grid; grid-template-columns:1.1fr 0.9fr; gap:20px; }
+    .btn { padding:9px 14px; border-radius:9px; border:none; font-weight:600; font-size:13px; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
+    .btn-primary { background:var(--primary); color:#fff; }
+    .btn-accent { background:var(--accent); color:#052e16; }
+    .btn-outline { background:transparent; color:#cbd5e1; border:1px solid var(--border); }
+    .btn-sm { padding:5px 10px; font-size:12px; }
+    input, select { width:100%; padding:10px 12px; border-radius:9px; border:1px solid var(--border); background:#0b1120; color:#fff; font-size:13.5px; margin-bottom:10px; }
+    .login-wrap { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
+    .login-card { width:100%; max-width:400px; background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:28px; }
+    .row { padding:10px 0; border-bottom:1px solid rgba(51,65,85,0.5); font-size:13px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .row:last-child { border-bottom:none; }
+    @media (max-width: 960px) { .layout { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div class="login-wrap" id="loginView">
+    <div class="login-card">
+      <h2 style="margin:0 0 8px;">🔒 Asoschi Admin Paneli</h2>
+      <p style="margin:0 0 18px;font-size:13px;color:var(--muted);">Bu boʻlim faqat TrustLoop egasi uchun. `.env` dagi <code>ADMIN_KEY</code> parolini kiriting.</p>
+      <form id="loginForm">
+        <input id="adminKeyInput" type="password" placeholder="Admin kalitini kiriting..." required />
+        <button class="btn btn-primary" style="width:100%;" type="submit">Kirish →</button>
+      </form>
+      <p id="loginErr" style="color:#f87171;font-size:12.5px;margin:10px 0 0;display:none;"></p>
+    </div>
+  </div>
+
+  <div id="adminView" style="display:none;">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <strong>⚡ TrustLoop — Founder Control Center</strong>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <a href="/" class="btn btn-outline btn-sm">Saytni Koʻrish</a>
+        <button class="btn btn-accent btn-sm" onclick="runCycle()">⚡ Avtopilot Sikli</button>
+        <button class="btn btn-outline btn-sm" onclick="logout()">Chiqish</button>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-lbl">Joriy MRR</div><div class="kpi-val" id="kpiMrr">$0</div><div class="kpi-sub" id="kpiPaying">-</div></div>
+        <div class="kpi"><div class="kpi-lbl">Joriy Sof Foyda</div><div class="kpi-val" id="kpiNet" style="color:#34d399;">$0</div><div class="kpi-sub">Maqsad: $1,079/oy (34 mijoz)</div></div>
+        <div class="kpi"><div class="kpi-lbl">Jami Bizneslar</div><div class="kpi-val" id="kpiWs">0</div><div class="kpi-sub" id="kpiRev">0 sharh</div></div>
+        <div class="kpi"><div class="kpi-lbl">Viral Vidjet Koʻrishlar</div><div class="kpi-val" id="kpiViews">0</div><div class="kpi-sub" id="kpiViral">0 viral</div></div>
+      </div>
+
+      <div class="layout">
+        <div>
+          <div class="panel">
+            <h3 style="margin:0 0 12px;">💳 Tasdiqlashni Kutayotgan Toʻlovlar</h3>
+            <div id="pendingList">Yuklanmoqda...</div>
+          </div>
+
+          <div class="panel">
+            <h3 style="margin:0 0 12px;">🏢 Barcha Mijoz Bizneslar</h3>
+            <div id="wsList"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel">
+            <h3 style="margin:0 0 12px;">⚙ Webhook Simulyatori (Test Uchun)</h3>
+            <select id="whSlug"></select>
+            <select id="whProvider">
+              <option value="payme">Payme</option>
+              <option value="click">Click</option>
+              <option value="stripe">Stripe</option>
+            </select>
+            <select id="whPlan">
+              <option value="pro">Pro Autopilot ($29/oy)</option>
+              <option value="agency">Agency Scale ($79/oy)</option>
+              <option value="free">Starter Free ($0/oy)</option>
+            </select>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-accent" style="flex:1;" onclick="simWebhook('payment.succeeded')">✓ Toʻlov Tasdiqlandi</button>
+              <button class="btn btn-outline" style="flex:1;" onclick="simWebhook('payment.failed')">⚠ Toʻlov Oʻtmadi</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3 style="margin:0 0 12px;">📜 Avtopilot Jurnali</h3>
+            <div id="logsList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let adminKey = sessionStorage.getItem('tl_admin_key') || '';
+
+    async function api(url, opts = {}) {
+      opts.headers = Object.assign({}, opts.headers || {}, { 'x-admin-key': adminKey });
+      return fetch(url, opts);
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const key = document.getElementById('adminKeyInput').value.trim();
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key })
+      });
+      if (!res.ok) {
+        const errEl = document.getElementById('loginErr');
+        errEl.textContent = 'Admin kaliti notoʻgʻri!';
+        errEl.style.display = 'block';
+        return;
+      }
+      adminKey = key;
+      sessionStorage.setItem('tl_admin_key', key);
+      showAdmin();
+    });
+
+    function logout() {
+      sessionStorage.removeItem('tl_admin_key');
+      location.reload();
+    }
+
+    async function showAdmin() {
+      const res = await api('/api/metrics');
+      if (res.status === 401) {
+        document.getElementById('loginView').style.display = 'flex';
+        document.getElementById('adminView').style.display = 'none';
+        return;
+      }
+      document.getElementById('loginView').style.display = 'none';
+      document.getElementById('adminView').style.display = 'block';
+      const data = await res.json();
+      const cur = data.metrics.current;
+
+      document.getElementById('kpiMrr').textContent = '$' + cur.mrrUsd;
+      document.getElementById('kpiPaying').textContent = `${cur.payingCount} pullik • ${cur.freeCount} bepul`;
+      document.getElementById('kpiNet').textContent = '$' + cur.netProfitUsd;
+      document.getElementById('kpiWs').textContent = cur.totalWorkspaces;
+      document.getElementById('kpiRev').textContent = `${cur.totalReviews} sharh (${cur.shieldedReviews} yashirin)`;
+      document.getElementById('kpiViews').textContent = cur.totalWidgetLoads.toLocaleString();
+      document.getElementById('kpiViral').textContent = `${cur.totalViralBadgeViews.toLocaleString()} viral`;
+
+      const pending = (data.paymentRequests || []).filter((p) => p.status === 'pending');
+      document.getElementById('pendingList').innerHTML = pending.length
+        ? pending.map((p) => `
+          <div class="row">
+            <div><strong>${p.workspaceName}</strong> — $${p.amountUsd} (${p.plan.toUpperCase()})<br/><span style="color:#94a3b8;">${p.contact} • ${p.note || ''}</span></div>
+            <button class="btn btn-accent btn-sm" onclick="approvePay('${p.id}')">✓ Tasdiqlash</button>
+          </div>`).join('')
+        : '<span style="color:#94a3b8;font-size:13px;">Kutayotgan toʻlovlar yoʻq.</span>';
+
+      document.getElementById('wsList').innerHTML = data.workspaces.map((w) => `
+        <div class="row">
+          <div><strong>${w.name}</strong> <span style="color:#818cf8;">(${w.plan.toUpperCase()})</span><br/><span style="color:#94a3b8;">slug: ${w.slug} • ${w.ownerEmail}</span></div>
+          <a class="btn btn-outline btn-sm" href="/dashboard.html?w=${w.slug}" target="_blank">Kabineti ↗</a>
+        </div>`).join('');
+
+      document.getElementById('whSlug').innerHTML = data.workspaces.map((w) => `<option value="${w.slug}">${w.name}</option>`).join('');
+      document.getElementById('logsList').innerHTML = data.automationLogs.slice(0, 12).map((l) => `<div class="row"><span><strong style="color:#818cf8;">[${l.type}]</strong> ${l.message}</span></div>`).join('');
+    }
+
+    async function approvePay(id) {
+      await api('/api/payments/' + encodeURIComponent(id) + '/approve', { method: 'POST' });
+      showAdmin();
+    }
+
+    async function simWebhook(eventType) {
+      await api('/api/webhooks/billing', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          workspaceSlug: document.getElementById('whSlug').value,
+          provider: document.getElementById('whProvider').value,
+          plan: document.getElementById('whPlan').value,
+          eventType
+        })
+      });
+      showAdmin();
+    }
+
+    async function runCycle() {
+      await api('/api/automation/run-cycle', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ forceDigest: true })
+      });
+      showAdmin();
+    }
+
+    if (adminKey) showAdmin();
+  </script>
+</body>
+</html>

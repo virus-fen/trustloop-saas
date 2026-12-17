@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TrustLoop — Avtonom Boshqaruv Paneli</title>
+  <title>TrustLoop — Mijoz Kabineti</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -13,17 +13,10 @@
       --muted: #94a3b8;
       --primary: #6366f1;
       --accent: #10b981;
-      --warn: #f59e0b;
-      --danger: #ef4444;
       --border: #334155;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-    }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
     .topbar {
       background: #0f172a;
       border-bottom: 1px solid var(--border);
@@ -35,23 +28,14 @@
       gap: 12px;
     }
     .brand { font-weight: 800; font-size: 18px; text-decoration: none; color: #fff; }
-    .container { max-width: 1240px; margin: 0 auto; padding: 24px 20px; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 24px 20px; }
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 24px; }
-    .kpi {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 16px;
-    }
+    .kpi, .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 18px; }
     .kpi-lbl { font-size: 12px; color: var(--muted); }
     .kpi-val { font-size: 26px; font-weight: 800; margin-top: 4px; }
     .kpi-sub { font-size: 12px; color: #34d399; margin-top: 4px; }
-
     .layout { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 20px; }
-    .panel {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 20px; margin-bottom: 20px;
-    }
     .panel h3 { margin: 0 0 14px; font-size: 16px; display: flex; justify-content: space-between; align-items: center; }
-
     .btn {
       padding: 9px 14px; border-radius: 9px; border: none;
       font-weight: 600; font-size: 13px; cursor: pointer; text-decoration: none;
@@ -60,8 +44,7 @@
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-accent { background: var(--accent); color: #052e16; }
     .btn-outline { background: transparent; color: #cbd5e1; border: 1px solid var(--border); }
-    .btn-sm { padding: 5px 10px; font-size: 12px; }
-
+    .btn-sm { padding: 6px 11px; font-size: 12px; }
     select, input {
       width: 100%; padding: 9px 11px; border-radius: 9px;
       border: 1px solid var(--border); background: #0b1120; color: #fff;
@@ -72,56 +55,61 @@
       padding: 11px 12px; font-family: ui-monospace, monospace; font-size: 12px;
       color: #38bdf8; word-break: break-all; margin-bottom: 12px;
     }
-    .rev-item {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 12px; padding: 14px; margin-bottom: 10px;
-    }
-    .pill {
-      display: inline-block; padding: 3px 9px; border-radius: 999px;
-      font-size: 11px; font-weight: 700;
-    }
+    .rev-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 10px; }
+    .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .pill-ok { background: rgba(16,185,129,0.16); color: #34d399; }
     .pill-warn { background: rgba(245,158,11,0.16); color: #fbbf24; }
-    .log-item {
-      font-size: 12.5px; padding: 9px 0; border-bottom: 1px solid rgba(51,65,85,0.5);
-    }
-    .log-item:last-child { border-bottom: none; }
     @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
   <div class="topbar">
     <div style="display:flex;align-items:center;gap:14px;">
-      <a href="/" class="brand">⚡ TrustLoop Control Center</a>
-      <span class="pill pill-ok" id="healthBadge">● Avtopilot Ishlamoqda</span>
+      <a href="/" class="brand">⚡ TrustLoop</a>
+      <span class="pill pill-ok" id="wsTitleTop">Mijoz Kabineti</span>
     </div>
     <div style="display:flex;gap:10px;align-items:center;">
       <a href="/" class="btn btn-outline">← Bosh Sahifa</a>
-      <button class="btn btn-accent" onclick="runCycle()">⚡ Avtopilot Siklini Yuritish</button>
+      <a id="topUpgradeBtn" href="/upgrade.html" class="btn btn-accent">💎 Pro ga Oʻtish</a>
     </div>
   </div>
 
-  <div class="container">
+  <div class="container" id="lookupView" style="display:none;max-width:500px;margin-top:40px;">
+    <div class="panel">
+      <h3 style="margin-bottom:8px;">Biznes Kabinetiga Kirish</h3>
+      <p style="font-size:13px;color:var(--muted);margin-top:0;">Roʻyxatdan oʻtganingizda berilgan biznes kodingizni (slug) kiriting:</p>
+      <form id="lookupForm">
+        <input id="slugInput" placeholder="Masalan: shifo-dental" required />
+        <button class="btn btn-primary" style="width:100%;" type="submit">Kabinetni Ochish →</button>
+      </form>
+      <p id="lookupErr" style="color:#f87171;font-size:12.5px;display:none;"></p>
+      <div style="margin-top:14px;font-size:12.5px;color:var(--muted);">
+        Namuna kabinet: <a href="/dashboard.html?w=shifo-dental" style="color:#818cf8;">Shifo Dental Clinic (Demo) →</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="container" id="cabinetView" style="display:none;">
     <div class="kpi-grid">
       <div class="kpi">
-        <div class="kpi-lbl">Joriy Oylik Daromad (MRR)</div>
-        <div class="kpi-val" id="kpiMrr">$0</div>
-        <div class="kpi-sub" id="kpiPaying">0 ta pullik mijoz</div>
+        <div class="kpi-lbl">Sizning Tarifingiz</div>
+        <div class="kpi-val" id="kpiPlan">-</div>
+        <div class="kpi-sub" id="kpiStatus">Faol</div>
       </div>
       <div class="kpi">
-        <div class="kpi-lbl">Maqsadli Sof Foyda (34 mijoz)</div>
-        <div class="kpi-val" style="color:#34d399;">$1,079/oy</div>
-        <div class="kpi-sub">$1,186 MRR − $107 xarajat</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-lbl">Sharhlar & Salbiy Qalqon</div>
-        <div class="kpi-val" id="kpiReviews">0</div>
-        <div class="kpi-sub" id="kpiShielded">0 ta salbiy fikr yashirildi</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-lbl">Vidjet & Viral Koʻrishlar</div>
+        <div class="kpi-lbl">Vidjet Koʻrilishlari</div>
         <div class="kpi-val" id="kpiViews">0</div>
-        <div class="kpi-sub" id="kpiViral">0 ta bepul reklama koʻrishi</div>
+        <div class="kpi-sub">Saytingizdagi jonli ishonch koʻrsatkichi</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Yigʻilgan Sharhlar</div>
+        <div class="kpi-val" id="kpiReviews">0</div>
+        <div class="kpi-sub" id="kpiShielded">0 ta salbiy fikr yashirin ushlandi</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Saqlab Qolingan Daromad (ROI)</div>
+        <div class="kpi-val" style="color:#34d399;" id="kpiSaved">$0</div>
+        <div class="kpi-sub">Yashirin himoya va ishonch evaziga</div>
       </div>
     </div>
 
@@ -129,25 +117,23 @@
       <div>
         <div class="panel">
           <h3>
-            <span>Faol Biznes (Workspace)</span>
-            <select id="wsSelect" style="width:auto;margin:0;" onchange="selectWorkspace(this.value)"></select>
+            <span id="wsHeaderName">Saytingiz Uchun Vidjet</span>
+            <span class="pill pill-ok" id="wsSlugPill">slug</span>
           </h3>
           <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;align-items:center;">
-            <span class="pill pill-ok" id="wsPlanBadge">Plan</span>
-            <a id="upgradeLink" href="/upgrade.html" class="btn btn-accent btn-sm">💎 Tarifni Koʻtarish (Pro/Agency)</a>
+            <a id="upgradeLink" href="/upgrade.html" class="btn btn-accent btn-sm">💎 Tarifni Koʻtarish</a>
             <a id="collectorLink" href="#" target="_blank" class="btn btn-primary btn-sm">Mijoz Sharh Sahifasini Ochish ↗</a>
             <button class="btn btn-outline btn-sm" onclick="copySnippet()">Embed Kodni Nusxalash</button>
           </div>
-          <div id="roiBox" style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:13px;color:#a7f3d0;"></div>
           <div class="code-box" id="embedSnippet"></div>
-          <div style="font-size:13px;color:#94a3b8;margin-bottom:8px;">Jonli Embed Vidjet Koʻrinishi:</div>
+          <div style="font-size:13px;color:#94a3b8;margin-bottom:8px;">Saytingizdagi Jonli Koʻrinishi:</div>
           <div id="liveWidgetPreview"></div>
         </div>
 
         <div class="panel">
           <h3>
-            <span>Mijozlar Sharhlari va Smart Routing</span>
-            <span style="font-size:12px;color:#94a3b8;">4–5★ = Ommaviy | 1–3★ = Yashirin Himoya</span>
+            <span>Mijozlaringiz Qoldirgan Sharhlar</span>
+            <span style="font-size:12px;color:#94a3b8;">4–5★ = Ommaviy | 1–3★ = Faqat sizga</span>
           </h3>
           <div id="reviewsList"></div>
         </div>
@@ -157,7 +143,7 @@
         <div class="panel">
           <h3>📱 Resepshen QR Kodi (Mijozlar Uchun)</h3>
           <p style="font-size:12.5px;color:#94a3b8;margin-top:0;">
-            Ushbu QR kodni chop etib kassaga yoki stolga qoʻying — mijozlar telefonida skanerlab 20 soniyada sharh qoldiradi:
+            QR kodni chop etib kassaga yoki stolga qoʻying — mijozlar telefonida skanerlab 20 soniyada sharh qoldiradi:
           </p>
           <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
             <img id="qrImg" alt="QR Code" style="width:120px;height:120px;border-radius:10px;background:#fff;padding:6px;" />
@@ -169,9 +155,9 @@
         </div>
 
         <div class="panel">
-          <h3>🤝 Doʻstini Olib Kelish (30% Doimiy Bonus)</h3>
+          <h3>🤝 Doʻstingizni Taklif Qiling (30% Bonus)</h3>
           <p style="font-size:12.5px;color:#94a3b8;margin-top:0;">
-            Har bir doʻstingiz Pro ($29) yoki Agency ($79) ga oʻtsa, sizga har oy <strong>30% bonus ($8.70–$23.70)</strong> yoziladi!
+            Tanish biznesingiz ushbu havola orqali Pro (\$29) ga oʻtsa, sizga har oy <strong>\$8.70 (30%)</strong> bonus yoziladi!
           </p>
           <div class="code-box" id="refLinkBox" style="margin-bottom:10px;"></div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -181,35 +167,8 @@
           <div id="refList" style="font-size:12.5px;color:#cbd5e1;"></div>
         </div>
 
-        <div class="panel" id="pendingPaymentsPanel" style="display:none;">
-          <h3>💳 Tasdiqlashni Kutayotgan Toʻlovlar</h3>
-          <div id="pendingPaymentsList"></div>
-        </div>
-
         <div class="panel">
-          <h3>Avtomatik Billing Webhook Simulyatori</h3>
-          <p style="font-size:12.5px;color:#94a3b8;margin-top:0;">
-            Stripe / LemonSqueezy / Payme toʻlov webhooklari kelganda tarif qanday avtomatik almashishini sinab koʻring:
-          </p>
-          <select id="whProvider">
-            <option value="stripe">Stripe</option>
-            <option value="payme">Payme</option>
-            <option value="click">Click</option>
-            <option value="lemonsqueezy">LemonSqueezy</option>
-          </select>
-          <select id="whPlan">
-            <option value="pro">Pro Autopilot ($29/oy)</option>
-            <option value="agency">Agency Scale ($79/oy)</option>
-            <option value="free">Starter Free ($0/oy)</option>
-          </select>
-          <div style="display:flex;gap:8px;">
-            <button class="btn btn-accent" style="flex:1;" onclick="simulateWebhook('payment.succeeded')">✓ Toʻlov Tasdiqlandi</button>
-            <button class="btn btn-outline" style="flex:1;" onclick="simulateWebhook('payment.failed')">⚠ Toʻlov Oʻtmadi</button>
-          </div>
-        </div>
-
-        <div class="panel">
-          <h3>Avtomatik Sharh Taklifi Yuborish</h3>
+          <h3>📲 Mijozga Sharh Taklifi Yuborish</h3>
           <input id="invName" placeholder="Mijoz ismi (masalan: Malika)" />
           <input id="invContact" placeholder="Email yoki @telegram" />
           <select id="invChannel">
@@ -217,104 +176,58 @@
             <option value="email">Email</option>
             <option value="sms">SMS</option>
           </select>
-          <button class="btn btn-primary" style="width:100%;" onclick="queueInvite()">Navbatga Qoʻshish & Yuborish</button>
-        </div>
-
-        <div class="panel">
-          <h3>Avtopilot Ishlash Jurnali (Real-Time Logs)</h3>
-          <div id="logsList"></div>
+          <button class="btn btn-primary" style="width:100%;" onclick="queueInvite()">Taklif Yuborish</button>
+          <div id="invMsg" style="font-size:12px;color:#34d399;margin-top:8px;"></div>
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    let currentSlug = new URLSearchParams(window.location.search).get('w') || 'shifo-dental';
+    const params = new URLSearchParams(window.location.search);
+    const currentSlug = params.get('w');
 
-    async function loadDashboard() {
-      const res = await fetch('/api/metrics');
-      const data = await res.json();
-      const cur = data.metrics.current;
+    document.getElementById('lookupForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const s = document.getElementById('slugInput').value.trim().toLowerCase();
+      if (s) window.location.href = '/dashboard.html?w=' + encodeURIComponent(s);
+    });
 
-      document.getElementById('kpiMrr').textContent = '$' + cur.mrrUsd;
-      document.getElementById('kpiPaying').textContent = `${cur.payingCount} ta pullik • ${cur.freeCount} ta bepul biznes`;
-      document.getElementById('kpiReviews').textContent = cur.totalReviews;
-      document.getElementById('kpiShielded').textContent = `${cur.shieldedReviews} ta salbiy fikr yashirildi`;
-      document.getElementById('kpiViews').textContent = cur.totalWidgetLoads.toLocaleString();
-      document.getElementById('kpiViral').textContent = `${cur.totalViralBadgeViews.toLocaleString()} ta viral havola koʻrishi`;
-
-      const select = document.getElementById('wsSelect');
-      select.innerHTML = data.workspaces
-        .map((w) => `<option value="${w.slug}" ${w.slug === currentSlug ? 'selected' : ''}>${w.name} (${w.plan.toUpperCase()})</option>`)
-        .join('');
-
-      if (!data.workspaces.some((w) => w.slug === currentSlug) && data.workspaces.length) {
-        currentSlug = data.workspaces[0].slug;
+    async function loadCabinet() {
+      if (!currentSlug) {
+        document.getElementById('lookupView').style.display = 'block';
+        return;
+      }
+      const res = await fetch('/api/workspaces/' + encodeURIComponent(currentSlug));
+      if (!res.ok) {
+        document.getElementById('lookupView').style.display = 'block';
+        const err = document.getElementById('lookupErr');
+        err.textContent = `"${currentSlug}" nomli biznes topilmadi.`;
+        err.style.display = 'block';
+        return;
       }
 
-      document.getElementById('logsList').innerHTML = data.automationLogs
-        .slice(0, 10)
-        .map((l) => `<div class="log-item"><strong style="color:#818cf8;">[${l.type}]</strong> ${l.message}</div>`)
-        .join('');
-
-      await loadWorkspaceDetails(currentSlug);
-    }
-
-    async function loadWorkspaceDetails(slug) {
-      currentSlug = slug;
-      const res = await fetch('/api/workspaces/' + encodeURIComponent(slug));
+      document.getElementById('cabinetView').style.display = 'block';
       const data = await res.json();
       const ws = data.workspace;
+      const shielded = data.reviews.filter((r) => r.status === 'private_alert').length;
 
-      document.getElementById('wsPlanBadge').textContent = `${data.planDetails.name} • $${data.planDetails.priceMonthly}/oy (${ws.subscriptionStatus})`;
+      document.getElementById('wsTitleTop').textContent = ws.name;
+      document.getElementById('wsHeaderName').textContent = ws.name;
+      document.getElementById('wsSlugPill').textContent = ws.slug;
+      document.getElementById('kpiPlan').textContent = data.planDetails.name;
+      document.getElementById('kpiStatus').textContent = `$${data.planDetails.priceMonthly}/oy • ${ws.subscriptionStatus}`;
+      document.getElementById('kpiViews').textContent = (ws.widgetViews || 0).toLocaleString();
+      document.getElementById('kpiReviews').textContent = data.reviews.length;
+      document.getElementById('kpiShielded').textContent = `${shielded} ta salbiy fikr yashirin ushlandi`;
+      document.getElementById('kpiSaved').textContent = `~$${data.roi ? data.roi.estimatedSavedRevenueUsd.toLocaleString() : 0}`;
+
+      document.getElementById('topUpgradeBtn').href = `/upgrade.html?w=${ws.slug}&plan=pro`;
       document.getElementById('upgradeLink').href = `/upgrade.html?w=${ws.slug}&plan=pro`;
       document.getElementById('collectorLink').href = `/collect.html?w=${ws.slug}`;
       document.getElementById('embedSnippet').textContent =
         `<script src="${window.location.origin}/widget.js" data-workspace="${ws.slug}" data-theme="light" async><\/script>`;
 
-      if (data.roi) {
-        document.getElementById('roiBox').innerHTML =
-          `📈 <strong>TrustLoop ROI Qiymati:</strong> Vidjet <strong>${data.roi.widgetViews.toLocaleString()}</strong> marta koʻrildi • ` +
-          `<strong>${data.roi.shieldedNegativeReviews} ta</strong> salbiy sharh ushlab qolindi • ` +
-          `Taxminiy saqlangan daromad: <strong>~$${data.roi.estimatedSavedRevenueUsd.toLocaleString()}</strong>`;
-      }
-
-      // Referral block
-      document.getElementById('refLinkBox').textContent = `${window.location.origin}/?ref=${ws.referralCode || ws.slug}`;
-      document.getElementById('refCredits').textContent = `Jamgʻarilgan bonus: $${ws.referralCreditsUsd || 0}`;
-      document.getElementById('refList').innerHTML = (data.referrals && data.referrals.length)
-        ? data.referrals.map((r) => `• ${r.referredName} (${r.status}) — +$${r.rewardUsd}`).join('<br/>')
-        : 'Hozircha taklif qilingan doʻstlar yoʻq.';
-
-      // Pending payments block
-      const pendPanel = document.getElementById('pendingPaymentsPanel');
-      if (data.pendingPayments && data.pendingPayments.length) {
-        pendPanel.style.display = 'block';
-        document.getElementById('pendingPaymentsList').innerHTML = data.pendingPayments
-          .map(
-            (p) => `
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #334155;">
-            <span style="font-size:12.5px;"><strong>${p.plan.toUpperCase()} ($${p.amountUsd})</strong> • ${p.contact}</span>
-            <button class="btn btn-accent btn-sm" onclick="approvePayment('${p.id}')">✓ Tasdiqlash</button>
-          </div>`
-          )
-          .join('');
-      } else {
-        pendPanel.style.display = 'none';
-      }
-
-      // Load scannable QR code
-      fetch('/api/qr/' + encodeURIComponent(ws.slug))
-        .then((r) => r.json())
-        .then((qr) => {
-          if (qr.dataUrl) {
-            document.getElementById('qrImg').src = qr.dataUrl;
-            document.getElementById('qrDownload').href = qr.dataUrl;
-            document.getElementById('qrDownload').download = `${ws.slug}-qr.png`;
-          }
-        });
-
-      // Mount fresh live widget
       const mount = document.getElementById('liveWidgetPreview');
       mount.innerHTML = '';
       const s = document.createElement('script');
@@ -325,9 +238,7 @@
       mount.appendChild(s);
 
       document.getElementById('reviewsList').innerHTML = data.reviews.length
-        ? data.reviews
-            .map(
-              (r) => `
+        ? data.reviews.map((r) => `
           <div class="rev-item">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
               <strong>${r.customerName} <span style="color:#f59e0b;">${'★'.repeat(r.rating)}</span></strong>
@@ -340,29 +251,32 @@
               <button class="btn btn-outline btn-sm" onclick="moderateReview('${r.id}','approved')">Vidjetga chiqarish</button>
               <button class="btn btn-outline btn-sm" onclick="moderateReview('${r.id}','private_alert')">Yashirish</button>
             </div>
-          </div>`
-            )
-            .join('')
-        : '<p style="color:#94a3b8;font-size:13px;">Hozircha sharhlar yoʻq.</p>';
-    }
+          </div>`).join('')
+        : '<p style="color:#94a3b8;font-size:13px;">Hozircha sharhlar yoʻq. QR kod yoki sharh havolasini mijozlaringizga yuboring!</p>';
 
-    function selectWorkspace(slug) {
-      loadWorkspaceDetails(slug);
+      document.getElementById('refLinkBox').textContent = `${window.location.origin}/?ref=${ws.referralCode || ws.slug}`;
+      document.getElementById('refCredits').textContent = `Bonus: $${ws.referralCreditsUsd || 0}`;
+      document.getElementById('refList').innerHTML = (data.referrals && data.referrals.length)
+        ? data.referrals.map((r) => `• ${r.referredName} (${r.status}) — +$${r.rewardUsd}`).join('<br/>')
+        : 'Hozircha taklif qilingan bizneslar yoʻq.';
+
+      fetch('/api/qr/' + encodeURIComponent(ws.slug))
+        .then((r) => r.json())
+        .then((qr) => {
+          if (qr.dataUrl) {
+            document.getElementById('qrImg').src = qr.dataUrl;
+            document.getElementById('qrDownload').href = qr.dataUrl;
+            document.getElementById('qrDownload').download = `${ws.slug}-qr.png`;
+          }
+        });
     }
 
     function copySnippet() {
-      const text = document.getElementById('embedSnippet').textContent;
-      navigator.clipboard.writeText(text).then(() => alert('Embed kod nusxalandi!'));
+      navigator.clipboard.writeText(document.getElementById('embedSnippet').textContent).then(() => alert('Embed kod nusxalandi!'));
     }
 
     function copyRefLink() {
-      const text = document.getElementById('refLinkBox').textContent;
-      navigator.clipboard.writeText(text).then(() => alert('Referral havola nusxalandi!'));
-    }
-
-    async function approvePayment(id) {
-      await fetch('/api/payments/' + encodeURIComponent(id) + '/approve', { method: 'POST' });
-      await loadDashboard();
+      navigator.clipboard.writeText(document.getElementById('refLinkBox').textContent).then(() => alert('Taklif havolasi nusxalandi!'));
     }
 
     async function moderateReview(id, status) {
@@ -371,21 +285,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status })
       });
-      await loadDashboard();
-    }
-
-    async function simulateWebhook(eventType) {
-      await fetch('/api/webhooks/billing', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          workspaceSlug: currentSlug,
-          provider: document.getElementById('whProvider').value,
-          plan: document.getElementById('whPlan').value,
-          eventType
-        })
-      });
-      await loadDashboard();
+      loadCabinet();
     }
 
     async function queueInvite() {
@@ -399,19 +299,10 @@
       });
       document.getElementById('invName').value = '';
       document.getElementById('invContact').value = '';
-      await runCycle();
+      document.getElementById('invMsg').textContent = `✓ ${customerName} uchun sharh taklifi navbatga qoʻshildi!`;
     }
 
-    async function runCycle() {
-      await fetch('/api/automation/run-cycle', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ forceDigest: true })
-      });
-      await loadDashboard();
-    }
-
-    loadDashboard();
+    loadCabinet();
   </script>
 </body>
 </html>

@@ -25,12 +25,24 @@ app.use(express.json({ limit: '1mb' }));
 app.use((req, res, next) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PATCH,OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization,x-admin-key');
   if (req.method === 'OPTIONS') {
     return res.sendStatus(204);
   }
   next();
 });
+
+function getAdminKey() {
+  return (process.env.ADMIN_KEY || 'trustloop-admin-2026').trim();
+}
+
+function requireAdmin(req, res, next) {
+  const key = (req.headers['x-admin-key'] || req.query.key || '').trim();
+  if (!key || key !== getAdminKey()) {
+    return res.status(401).json({ error: 'Ruxsat yoʻq (Admin kaliti notoʻgʻri).' });
+  }
+  next();
+}
 
 // Serve static files
 app.use(express.static(path.join(__dirname, '..', 'public')));
@@ -46,21 +58,32 @@ app.get('/health', (req, res) => {
   });
 });
 
-// Overview metrics & plans
-app.get('/api/metrics', (req, res) => {
+// Founder Admin login verification
+app.post('/api/admin/login', (req, res) => {
+  const key = String((req.body && req.body.key) || '').trim();
+  if (!key || key !== getAdminKey()) {
+    return res.status(401).json({ ok: false, error: 'Admin kaliti notoʻgʻri' });
+  }
+  res.json({ ok: true });
+});
+
+// Overview metrics & plans (Founder Admin only)
+app.get('/api/metrics', requireAdmin, (req, res) => {
   const db = readDb();
   res.json({
     plans: PLANS,
     metrics: calculateMetrics(db),
     workspaces: db.workspaces,
+    paymentRequests: db.paymentRequests,
+    referrals: db.referrals,
     automationLogs: db.automationLogs.slice(0, 20),
     billingEvents: db.billingEvents.slice(0, 15),
     invites: db.invites.slice(0, 20)
   });
 });
 
-// List workspaces
-app.get('/api/workspaces', (req, res) => {
+// List workspaces (Founder Admin only)
+app.get('/api/workspaces', requireAdmin, (req, res) => {
   const db = readDb();
   res.json({ workspaces: db.workspaces });
 });
@@ -196,8 +219,8 @@ app.post('/api/payments/request', async (req, res) => {
   }
 });
 
-// Approve pending payment request (used by Admin UI or Telegram /approve)
-app.post('/api/payments/:id/approve', async (req, res) => {
+// Approve pending payment request (Founder Admin UI or Telegram /approve)
+app.post('/api/payments/:id/approve', requireAdmin, async (req, res) => {
   try {
     const db = readDb();
     const result = await approvePaymentRequest(db, req.params.id);
@@ -326,8 +349,8 @@ app.post('/api/webhooks/billing', async (req, res) => {
   }
 });
 
-// Trigger autonomous engine cycle on demand
-app.post('/api/automation/run-cycle', async (req, res) => {
+// Trigger autonomous engine cycle on demand (Founder Admin only)
+app.post('/api/automation/run-cycle', requireAdmin, async (req, res) => {
   const result = await runAutonomousCycle({ forceDigest: Boolean(req.body && req.body.forceDigest) });
   res.json(result);
 });
